@@ -100,14 +100,30 @@ class GameEngine {
         // 显示故事文本
         this.displayStoryText(this.currentStoryNode.text);
         
-        // 执行自动动作
+        // 延迟执行自动动作，确保在故事文本显示完成后执行
         if (this.currentStoryNode.autoAction) {
-            const actionResult = this.currentStoryNode.autoAction();
-            if (actionResult) {
-                this.showAutoActionResult(actionResult);
-            }
+            const textLength = (typeof this.currentStoryNode.text === 'function' ? 
+                               this.currentStoryNode.text() : this.currentStoryNode.text).length;
+            const displayTime = textLength * this.textDisplaySpeed + 500; // 额外延迟500ms确保文本完全显示
+            
+            setTimeout(() => {
+                console.log("执行延迟的autoAction...");
+                const actionResult = this.currentStoryNode.autoAction();
+                if (actionResult) {
+                    this.showAutoActionResult(actionResult);
+                }
+                
+                // autoAction执行完成后，处理后续逻辑
+                this.handlePostAutoAction();
+            }, displayTime);
+        } else {
+            // 没有autoAction，直接处理后续逻辑
+            this.handlePostAutoAction();
         }
-        
+    }
+    
+    // 处理autoAction执行后的逻辑
+    handlePostAutoAction() {
         // 处理随机事件
         if (this.currentStoryNode.randomEvent) {
             this.handleRandomEvent();
@@ -176,15 +192,26 @@ class GameEngine {
                     console.log(`玩家实力: ${strength} (${strengthLevel.level}) - 调整后死亡概率: ${Math.round(outcome.adjustedDeathRate * 100)}%`);
                 }
                 
-                // 执行效果
-                this.applyEffects(outcome.effects);
+                // 应用效果并检查是否有突破
+                const effectResult = this.applyEffects(outcome.effects);
+                
+                // 如果应用效果导致游戏结束，不继续执行
+                if (effectResult.isGameOver) {
+                    return;
+                }
                 
                 // 跳转到结果故事节点
                 if (outcome.result) {
-                    setTimeout(() => {
-                        this.storyData.setCurrentStoryId(outcome.result);
-                        this.loadCurrentStory();
-                    }, 2000);
+                    // 如果发生了突破，将下一个故事节点信息保存到玩家对象中，等待突破确认后继续
+                    if (effectResult.hasBreakthrough) {
+                        this.player.pendingNextStory = outcome.result;
+                    } else {
+                        // 没有突破，正常跳转
+                        setTimeout(() => {
+                            this.storyData.setCurrentStoryId(outcome.result);
+                            this.loadCurrentStory();
+                        }, 2000);
+                    }
                 }
                 break;
             }
@@ -288,21 +315,165 @@ class GameEngine {
     
     // 显示选择或继续按钮
     showChoicesOrContinue() {
+        console.log("=== showChoicesOrContinue 开始 ===");
+        console.log("玩家突破状态 isShowingBreakthrough:", this.player.isShowingBreakthrough);
+        console.log("玩家突破显示状态 isDisplayingBreakthrough:", this.player.isDisplayingBreakthrough);
+        console.log("文本显示状态 isDisplayingText:", this.isDisplayingText);
+        console.log("当前故事节点:", this.storyData.currentStoryId);
+        
+        // 添加超时保护，防止突破状态永久阻塞
+        const checkBreakthroughTimeout = () => {
+            setTimeout(() => {
+                if (this.player.isShowingBreakthrough || this.player.isDisplayingBreakthrough) {
+                    console.warn("检测到突破状态超时，强制重置");
+                    this.player.isShowingBreakthrough = false;
+                    this.player.isDisplayingBreakthrough = false;
+                    // 重新调用显示选项
+                    this.showChoicesOrContinue();
+                }
+            }, 8000); // 8秒超时保护，给突破动画足够时间
+        };
+        
+        // 检查是否正在显示突破消息，如果是则启动超时保护并返回
+        if (this.player.isShowingBreakthrough || this.player.isDisplayingBreakthrough) {
+            console.log("突破状态中，跳过选项显示，启动超时保护");
+            checkBreakthroughTimeout();
+            return;
+        }
+        
         const choicesArea = document.getElementById('choices-area');
         const continueArea = document.getElementById('continue-area');
         
+        // 缩短延迟时间，改善响应性
+        const delay = this.isDisplayingText ? 1000 : 200;
+        
         setTimeout(() => {
-            if (this.currentStoryNode.choices && this.currentStoryNode.choices.length > 0) {
-                // 显示选择按钮
-                choicesArea.style.display = 'flex';
-                continueArea.style.display = 'none';
-                this.displayChoices();
-            } else {
-                // 显示继续按钮
-                choicesArea.style.display = 'none';
-                continueArea.style.display = 'block';
+            console.log("延迟执行开始，重新检查突破状态...");
+            
+            // 最后一次检查突破状态
+            if (this.player.isShowingBreakthrough || this.player.isDisplayingBreakthrough) {
+                console.log("延迟检查：突破状态中，跳过选项显示");
+                checkBreakthroughTimeout();
+                return;
             }
-        }, this.isDisplayingText ? 2000 : 500);
+            
+            // 检查DOM元素是否存在
+            if (!choicesArea || !continueArea) {
+                console.error("选项区域DOM元素不存在");
+                return;
+            }
+            
+            // 检查当前故事节点
+            if (!this.currentStoryNode) {
+                console.error("当前故事节点为空，尝试重新加载");
+                // 尝试重新获取当前故事节点
+                this.currentStoryNode = this.storyData.getCurrentStory();
+                if (!this.currentStoryNode) {
+                    console.error("重新加载失败，强制显示基本控制");
+                    this.forceShowBasicControls();
+                    return;
+                }
+            }
+            
+            console.log("准备显示选项，当前节点:", this.storyData.currentStoryId);
+            console.log("节点有选择项数量:", this.currentStoryNode.choices?.length || 0);
+            
+            try {
+                if (this.currentStoryNode.choices && this.currentStoryNode.choices.length > 0) {
+                    // 显示选择按钮
+                    console.log("显示选择按钮...");
+                    choicesArea.style.display = 'flex';
+                    continueArea.style.display = 'none';
+                    this.displayChoices();
+                    console.log("✓ 选择按钮已显示");
+                } else {
+                    // 显示继续按钮
+                    console.log("显示继续按钮...");
+                    choicesArea.style.display = 'none';
+                    continueArea.style.display = 'block';
+                    
+                    // 确保继续按钮有内容
+                    if (continueArea.innerHTML.trim() === '') {
+                        this.createContinueButton();
+                    }
+                    console.log("✓ 继续按钮已显示");
+                }
+            } catch (error) {
+                console.error("显示选项时发生错误:", error);
+                // 错误恢复：强制显示基本控制
+                this.forceShowBasicControls();
+            }
+            
+            console.log("=== showChoicesOrContinue 完成 ===");
+        }, delay);
+    }
+    
+    // 创建继续按钮
+    createContinueButton() {
+        const continueArea = document.getElementById('continue-area');
+        if (continueArea) {
+            continueArea.innerHTML = `
+                <button class="continue-btn" onclick="gameEngine.continueStory()" style="
+                    background: linear-gradient(45deg, #4CAF50, #45a049);
+                    color: white;
+                    border: none;
+                    padding: 12px 24px;
+                    border-radius: 6px;
+                    cursor: pointer;
+                    font-size: 16px;
+                    margin: 10px;
+                    transition: all 0.3s ease;
+                " onmouseover="this.style.transform='scale(1.05)'" 
+                   onmouseout="this.style.transform='scale(1)'">
+                    继续
+                </button>
+            `;
+            console.log("已创建继续按钮");
+        }
+    }
+    
+    // 强制显示基本控制（错误恢复机制）
+    forceShowBasicControls() {
+        console.log("强制显示基本控制作为错误恢复...");
+        
+        const choicesArea = document.getElementById('choices-area');
+        const continueArea = document.getElementById('continue-area');
+        
+        if (continueArea) {
+            continueArea.style.display = 'block';
+            continueArea.innerHTML = `
+                <button onclick="gameEngine.continueStory()" style="
+                    background: linear-gradient(45deg, #4CAF50, #45a049);
+                    color: white;
+                    border: none;
+                    padding: 10px 20px;
+                    border-radius: 5px;
+                    cursor: pointer;
+                    font-size: 14px;
+                    margin: 5px;
+                ">
+                    继续游戏
+                </button>
+                <button onclick="window.location.reload()" style="
+                    background: linear-gradient(45deg, #ff6b35, #ff5722);
+                    color: white;
+                    border: none;
+                    padding: 10px 20px;
+                    border-radius: 5px;
+                    cursor: pointer;
+                    font-size: 14px;
+                    margin: 5px;
+                ">
+                    刷新页面
+                </button>
+            `;
+        }
+        
+        if (choicesArea) {
+            choicesArea.style.display = 'none';
+        }
+        
+        console.log("错误恢复控制已显示");
     }
     
     // 显示选择按钮
@@ -387,16 +558,27 @@ class GameEngine {
         const storyTextElement = document.getElementById('story-text');
         storyTextElement.innerHTML += `<br><br><span style="color: #90EE90; font-weight: bold;">您选择了: ${choice.text}</span>`;
         
-        // 应用效果
-        this.applyEffects(choice.effects);
+        // 应用效果并检查是否有突破
+        const effectResult = this.applyEffects(choice.effects);
+        
+        // 如果应用效果导致游戏结束，不继续执行
+        if (effectResult.isGameOver) {
+            return;
+        }
         
         // 跳转到下一个故事节点
         if (choice.nextStory) {
             if (this.storyData.storyExists(choice.nextStory)) {
-                setTimeout(() => {
-                    this.storyData.setCurrentStoryId(choice.nextStory);
-                    this.loadCurrentStory();
-                }, 1000);
+                // 如果发生了突破，将下一个故事节点信息保存到玩家对象中，等待突破确认后继续
+                if (effectResult.hasBreakthrough) {
+                    this.player.pendingNextStory = choice.nextStory;
+                } else {
+                    // 没有突破，正常跳转
+                    setTimeout(() => {
+                        this.storyData.setCurrentStoryId(choice.nextStory);
+                        this.loadCurrentStory();
+                    }, 1000);
+                }
             } else {
                 console.error("目标故事节点不存在:", choice.nextStory);
                 // 显示错误信息给用户
@@ -406,8 +588,8 @@ class GameEngine {
     }
     
     // 应用效果
-    applyEffects(effects) {
-        if (!effects) return;
+    applyEffects(effects, isFromAutoAction = false) {
+        if (!effects) return { hasBreakthrough: false };
         
         // 处理死亡
         if (effects.death) {
@@ -416,9 +598,12 @@ class GameEngine {
                 setTimeout(() => {
                     this.showGameOver(deathResult.ending, deathResult.finalStats);
                 }, 1000);
-                return;
+                return { hasBreakthrough: false, isGameOver: true };
             }
         }
+        
+        // 记录当前境界，用于检测突破
+        const previousRealm = this.player.realm;
         
         // 处理灵力增加
         if (effects.power) {
@@ -432,7 +617,7 @@ class GameEngine {
                 setTimeout(() => {
                     this.showGameOver(ageResult.ending, ageResult.finalStats);
                 }, 1000);
-                return;
+                return { hasBreakthrough: false, isGameOver: true };
             }
         }
         
@@ -443,7 +628,7 @@ class GameEngine {
                 setTimeout(() => {
                     this.showGameOver(damageResult.ending, damageResult.finalStats);
                 }, 1000);
-                return;
+                return { hasBreakthrough: false, isGameOver: true };
             }
         }
         
@@ -451,17 +636,55 @@ class GameEngine {
         if (effects.heal) {
             this.player.heal(effects.heal);
         }
+        
+        // 检测是否发生了突破
+        const hasBreakthrough = this.player.realm !== previousRealm;
+        
+        // 如果是从autoAction触发的突破，需要特殊处理
+        if (hasBreakthrough && isFromAutoAction) {
+            console.log("autoAction中检测到突破，设置特殊处理标记");
+            // 调用玩家对象的autoAction突破处理方法
+            this.player.handleAutoActionBreakthrough();
+        }
+        
+        return { hasBreakthrough };
     }
     
     // 继续故事
     continueStory() {
-        // 隐藏继续按钮，继续下一个故事节点
+        console.log("=== continueStory 开始 ===");
+        console.log("当前故事节点:", this.storyData.currentStoryId);
+        console.log("节点类型检查 - randomEvent:", this.currentStoryNode?.randomEvent);
+        console.log("节点类型检查 - choices:", this.currentStoryNode?.choices?.length || 0);
+        
+        // 隐藏继续按钮
         const continueArea = document.getElementById('continue-area');
         continueArea.style.display = 'none';
         
-        // 这里可以添加默认的继续逻辑
-        // 暂时显示选择，实际应该根据故事逻辑来
-        this.showChoicesOrContinue();
+        // 检查当前节点类型并执行相应逻辑
+        if (!this.currentStoryNode) {
+            console.error("当前故事节点为空，无法继续");
+            this.forceShowBasicControls();
+            return;
+        }
+        
+        // 如果是随机事件节点，执行随机事件逻辑
+        if (this.currentStoryNode.randomEvent) {
+            console.log("执行随机事件逻辑...");
+            this.handleRandomEvent();
+        }
+        // 如果有选择项，显示选择
+        else if (this.currentStoryNode.choices && this.currentStoryNode.choices.length > 0) {
+            console.log("重新显示选择项...");
+            this.showChoicesOrContinue();
+        }
+        // 否则，这可能是一个错误状态
+        else {
+            console.warn("无法确定节点类型，执行错误恢复");
+            this.forceShowBasicControls();
+        }
+        
+        console.log("=== continueStory 结束 ===");
     }
     
     // 显示结局
@@ -602,6 +825,8 @@ document.addEventListener('keydown', (event) => {
             // 空格键或回车键继续
             if (gameEngine.isDisplayingText) {
                 gameEngine.skipTextAnimation();
+            } else if (gameEngine.player.isDisplayingBreakthrough) {
+                gameEngine.player.skipBreakthroughAnimation();
             } else {
                 const continueBtn = document.querySelector('.continue-btn');
                 if (continueBtn && continueBtn.style.display !== 'none') {
@@ -644,5 +869,7 @@ document.addEventListener('keydown', (event) => {
 document.addEventListener('click', (event) => {
     if (gameEngine.isDisplayingText && !event.target.matches('button')) {
         gameEngine.skipTextAnimation();
+    } else if (gameEngine.player.isDisplayingBreakthrough && !event.target.matches('button')) {
+        gameEngine.player.skipBreakthroughAnimation();
     }
 });

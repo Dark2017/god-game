@@ -44,6 +44,10 @@ class Player {
         ];
         
         this.currentSpiritualRoot = null;
+        this.isShowingBreakthrough = false; // 防止重复显示突破消息
+        this.isDisplayingBreakthrough = false; // 是否正在显示突破文本
+        this.breakthroughTextSpeed = 50; // 突破消息显示速度（毫秒）
+        this.pendingNextStory = null; // 等待突破确认后跳转的故事节点
     }
     
     // 更新显示
@@ -66,27 +70,544 @@ class Player {
     
     // 检查突破境界
     checkRealmBreakthrough() {
-        for (let i = this.realms.length - 1; i >= 0; i--) {
+        const breakthroughs = [];
+        let currentRealmIndex = this.realms.findIndex(r => r.name === this.realm);
+        
+        // 检查所有可以突破的境界
+        for (let i = currentRealmIndex + 1; i < this.realms.length; i++) {
             const realm = this.realms[i];
-            if (this.power >= realm.powerRequired && this.realm !== realm.name) {
-                this.realm = realm.name;
-                this.lifespan = 80 + realm.lifespanBonus;
-                
-                // 显示突破信息
-                if (realm.name !== "凡人") {
-                    this.showBreakthroughMessage(realm.name);
-                }
-                break;
+            if (this.power >= realm.powerRequired) {
+                breakthroughs.push(realm);
+            } else {
+                break; // 如果不能突破当前境界，就停止检查更高境界
             }
+        }
+        
+        // 如果有突破，一次性完成所有突破
+        if (breakthroughs.length > 0) {
+            const finalRealm = breakthroughs[breakthroughs.length - 1];
+            this.realm = finalRealm.name;
+            this.lifespan = 80 + finalRealm.lifespanBonus;
+            
+            // 显示突破信息（合并多个突破）
+            this.showBreakthroughMessage(breakthroughs);
         }
     }
     
     // 显示突破信息
-    showBreakthroughMessage(newRealm) {
-        const message = `恭喜！您成功突破至${newRealm}！\n灵力大增，寿元延长！`;
+    showBreakthroughMessage(breakthroughs) {
+        if (!breakthroughs || breakthroughs.length === 0) return;
+        
+        // 防止在文本显示期间重复触发
+        if (this.isShowingBreakthrough) return;
+        this.isShowingBreakthrough = true;
+        
+        let message;
+        
+        // 检查参数类型，如果已经是字符串则直接使用
+        if (typeof breakthroughs === 'string') {
+            message = breakthroughs;
+        } else if (Array.isArray(breakthroughs)) {
+            // 处理数组形式的突破信息
+            if (breakthroughs.length === 1) {
+                // 单个突破
+                const realm = breakthroughs[0];
+                message = `恭喜！您成功突破至${realm.name}！\n灵力大增，寿元延长至${this.lifespan}年！`;
+            } else {
+                // 多个连续突破
+                const startRealm = breakthroughs[0].name;
+                const endRealm = breakthroughs[breakthroughs.length - 1].name;
+                const realmList = breakthroughs.map(r => r.name).join(' → ');
+                message = `恭喜！您连续突破多个境界！\n${realmList}\n灵力暴涨，寿元延长至${this.lifespan}年！`;
+            }
+        } else {
+            // 兜底处理，避免显示 [object Object]
+            console.error("突破消息参数类型错误:", typeof breakthroughs, breakthroughs);
+            message = `恭喜！您成功突破至${this.realm}！\n灵力大增，寿元延长至${this.lifespan}年！`;
+        }
+        
+        console.log("准备显示突破消息:", message);
+        
+        // 显示突破消息到游戏文本区域而不是使用alert
+        this.displayBreakthroughInGame(message);
+        
+        // 注意：不在这里重置标志，等待玩家确认后再重置
+    }
+    
+    // 显示突破文本（打字机效果）
+    displayBreakthroughText(text, container) {
+        this.isDisplayingBreakthrough = true;
+        
+        let index = 0;
+        const displayChar = () => {
+            if (index < text.length) {
+                if (text[index] === '\n') {
+                    container.innerHTML += '<br>';
+                } else {
+                    container.innerHTML += text[index];
+                }
+                index++;
+                setTimeout(displayChar, this.breakthroughTextSpeed);
+            } else {
+                this.isDisplayingBreakthrough = false;
+                // 文本显示完成后，显示确认按钮
+                this.showBreakthroughConfirmButton(container);
+            }
+        };
+        
+        displayChar();
+    }
+    
+    // 显示突破确认按钮
+    showBreakthroughConfirmButton(container) {
+        const buttonHtml = `
+            <br><br>
+            <button id="breakthrough-confirm-btn" style="
+                background: linear-gradient(45deg, #ffd700, #ffed4e);
+                color: #1a1a1a;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 5px;
+                font-weight: bold;
+                cursor: pointer;
+                font-size: 14px;
+                box-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+                transition: all 0.3s ease;
+                animation: button-fade-in 0.5s ease-in;
+            " onmouseover="this.style.transform='scale(1.05)'" 
+               onmouseout="this.style.transform='scale(1)'"
+               onclick="gameEngine.player.confirmBreakthrough()">
+                继续修仙之路
+            </button>
+        `;
+        
+        container.innerHTML += buttonHtml;
+        
+        // 添加按钮淡入动画CSS
+        if (!document.getElementById('button-fadein-animation-style')) {
+            const style = document.createElement('style');
+            style.id = 'button-fadein-animation-style';
+            style.textContent = `
+                @keyframes button-fade-in {
+                    0% { opacity: 0; transform: translateY(10px); }
+                    100% { opacity: 1; transform: translateY(0); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+    }
+    
+    // 快速完成突破文本显示
+    skipBreakthroughAnimation() {
+        if (this.isDisplayingBreakthrough) {
+            this.breakthroughTextSpeed = 1;
+        }
+    }
+    
+    // 在游戏中显示突破消息
+    displayBreakthroughInGame(message) {
+        // 检查游戏引擎是否正在显示文本，如果是则等待
+        const waitForStoryText = () => {
+            if (typeof gameEngine !== 'undefined' && gameEngine.isDisplayingText) {
+                console.log("等待故事文本显示完成...");
+                setTimeout(waitForStoryText, 100);
+                return;
+            }
+            
+            console.log("故事文本显示完成，开始显示突破消息");
+            this.renderBreakthroughMessage(message);
+        };
+        
+        // 开始等待故事文本完成
+        waitForStoryText();
+    }
+    
+    // 渲染突破消息到DOM（分离出来的方法）
+    renderBreakthroughMessage(message) {
+        const storyTextElement = document.getElementById('story-text');
+        if (storyTextElement) {
+            const breakthroughDiv = document.createElement('div');
+            breakthroughDiv.className = 'breakthrough-message';
+            breakthroughDiv.style.cssText = `
+                color: #ffd700;
+                font-weight: bold;
+                text-align: center;
+                padding: 20px;
+                margin: 15px 0;
+                border: 2px solid #ffd700;
+                border-radius: 8px;
+                background: rgba(255, 215, 0, 0.1);
+                box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+                animation: breakthrough-glow 2s ease-in-out;
+            `;
+            
+            // 创建空的文本容器
+            const textContainer = document.createElement('div');
+            textContainer.className = 'breakthrough-text';
+            breakthroughDiv.appendChild(textContainer);
+            
+            // 添加到故事文本后面
+            storyTextElement.appendChild(breakthroughDiv);
+            
+            // 隐藏游戏控制按钮，防止玩家跳过突破消息
+            this.hideGameControls();
+            
+            // 滚动到突破消息
+            breakthroughDiv.scrollIntoView({ behavior: 'smooth' });
+            
+            // 添加动画效果的CSS（如果还没有的话）
+            if (!document.getElementById('breakthrough-animation-style')) {
+                const style = document.createElement('style');
+                style.id = 'breakthrough-animation-style';
+                style.textContent = `
+                    @keyframes breakthrough-glow {
+                        0% { transform: scale(0.8); opacity: 0; }
+                        50% { transform: scale(1.05); opacity: 1; }
+                        100% { transform: scale(1); opacity: 1; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            // 等待动画完成后开始显示文本
+            setTimeout(() => {
+                this.displayBreakthroughText(message, textContainer);
+            }, 500);
+        }
+    }
+    
+    // 隐藏游戏控制按钮
+    hideGameControls() {
+        const choicesArea = document.getElementById('choices-area');
+        const continueArea = document.getElementById('continue-area');
+        
+        if (choicesArea) {
+            choicesArea.style.display = 'none';
+        }
+        if (continueArea) {
+            continueArea.style.display = 'none';
+        }
+    }
+    
+    // 显示游戏控制按钮
+    showGameControls() {
+        // 立即重置突破标志，确保游戏可以正常显示选项
+        this.isShowingBreakthrough = false;
+        this.isDisplayingBreakthrough = false;
+        console.log("showGameControls: 重置突破标志并恢复控制");
+        
+        // 这里需要根据当前游戏状态决定显示哪些控制按钮
+        // 通知游戏引擎恢复正常流程
+        if (typeof gameEngine !== 'undefined' && gameEngine && gameEngine.currentStoryNode) {
+            console.log("showGameControls: 准备调用showChoicesOrContinue");
+            // 减少延迟时间，确保快速响应
+            setTimeout(() => {
+                console.log("showGameControls: 调用showChoicesOrContinue");
+                gameEngine.showChoicesOrContinue();
+            }, 100);
+        } else {
+            console.error("showGameControls: gameEngine或currentStoryNode不可用");
+            // 尝试强制恢复控制
+            this.forceShowGameControls();
+        }
+    }
+    
+    // 强制显示游戏控制（故障恢复机制）
+    forceShowGameControls() {
+        console.log("强制恢复游戏控制...");
+        
+        // 重置所有可能的阻塞状态
+        this.isShowingBreakthrough = false;
+        this.isDisplayingBreakthrough = false;
+        this.pendingNextStory = null;
+        
+        // 直接显示控制区域
+        const choicesArea = document.getElementById('choices-area');
+        const continueArea = document.getElementById('continue-area');
+        
+        if (choicesArea) {
+            choicesArea.style.display = 'block';
+            console.log("强制显示choices-area");
+        }
+        if (continueArea) {
+            continueArea.style.display = 'block';
+            console.log("强制显示continue-area");
+        }
+        
+        // 如果有当前故事节点，尝试重新渲染选项
+        if (typeof gameEngine !== 'undefined' && gameEngine) {
+            console.log("尝试重新加载当前故事...");
+            
+            // 给一个短暂延迟让DOM更新
+            setTimeout(() => {
+                try {
+                    if (gameEngine.currentStoryNode) {
+                        console.log("重新显示当前故事节点的选项");
+                        gameEngine.showChoicesOrContinue();
+                    } else if (gameEngine.storyData && gameEngine.storyData.getCurrentStory) {
+                        console.log("重新加载当前故事");
+                        gameEngine.loadCurrentStory();
+                    } else {
+                        console.log("无法获取当前故事，显示默认继续按钮");
+                        this.showDefaultContinueButton();
+                    }
+                } catch (error) {
+                    console.error("强制恢复控制时发生错误:", error);
+                    this.showDefaultContinueButton();
+                }
+            }, 50);
+        } else {
+            console.log("gameEngine不可用，显示默认继续按钮");
+            this.showDefaultContinueButton();
+        }
+    }
+    
+    // 显示默认的继续按钮（最后的保险措施）
+    showDefaultContinueButton() {
+        console.log("显示默认继续按钮作为保险措施");
+        
+        const continueArea = document.getElementById('continue-area');
+        if (continueArea) {
+            continueArea.innerHTML = `
+                <button onclick="window.location.reload()" style="
+                    background: linear-gradient(45deg, #4CAF50, #45a049);
+                    color: white;
+                    border: none;
+                    padding: 10px 20px;
+                    border-radius: 5px;
+                    cursor: pointer;
+                    font-size: 14px;
+                    margin: 5px;
+                ">
+                    刷新游戏
+                </button>
+            `;
+            continueArea.style.display = 'block';
+            console.log("已显示默认继续按钮");
+        }
+    }
+    
+    // 确认突破消息
+    confirmBreakthrough() {
+        console.log("=== 突破确认开始 ===");
+        console.log("当前isShowingBreakthrough状态:", this.isShowingBreakthrough);
+        console.log("当前isDisplayingBreakthrough状态:", this.isDisplayingBreakthrough);
+        console.log("待跳转节点:", this.pendingNextStory);
+        
+        // 保存待跳转节点信息
+        const nextStory = this.pendingNextStory;
+        
+        // 立即强制重置所有突破相关标志
+        this.isShowingBreakthrough = false;
+        this.isDisplayingBreakthrough = false;
+        this.pendingNextStory = null;
+        
+        // 立即移除突破消息DOM元素
+        this.removeBreakthroughMessages();
+        
+        console.log("突破确认：所有状态已重置，准备恢复游戏控制");
+        
+        // 立即恢复游戏控制，不使用延迟
+        this.resetBreakthroughState();
+        
+        if (nextStory) {
+            console.log(`准备跳转到节点 "${nextStory}"`);
+            this.executeStoryTransition(nextStory);
+        } else {
+            console.log("没有待跳转节点，直接恢复游戏控制");
+            this.forceRestoreGameControls();
+        }
+        
+        console.log("=== 突破确认结束 ===");
+    }
+    
+    // 重置突破状态（强化版）
+    resetBreakthroughState() {
+        console.log("执行强化突破状态重置...");
+        
+        // 多重重置，确保状态清除
+        this.isShowingBreakthrough = false;
+        this.isDisplayingBreakthrough = false;
+        
+        // 使用 Object.defineProperty 强制设置属性
+        try {
+            Object.defineProperty(this, 'isShowingBreakthrough', {
+                value: false,
+                writable: true,
+                configurable: true
+            });
+            Object.defineProperty(this, 'isDisplayingBreakthrough', {
+                value: false,
+                writable: true,
+                configurable: true
+            });
+        } catch (e) {
+            console.warn("无法使用 defineProperty 重置状态:", e);
+        }
+        
+        console.log("强化状态重置完成 - isShowingBreakthrough:", this.isShowingBreakthrough);
+        console.log("强化状态重置完成 - isDisplayingBreakthrough:", this.isDisplayingBreakthrough);
+    }
+    
+    // 移除突破消息
+    removeBreakthroughMessages() {
+        console.log("开始移除突破消息...");
+        
+        const breakthroughMessages = document.querySelectorAll('.breakthrough-message');
+        console.log("找到突破消息数量:", breakthroughMessages.length);
+        
+        breakthroughMessages.forEach((msg, index) => {
+            console.log(`立即移除突破消息 ${index + 1}`);
+            if (msg.parentNode) {
+                msg.parentNode.removeChild(msg);
+                console.log(`突破消息 ${index + 1} 已移除`);
+            }
+        });
+        
+        // 确保完全清除
         setTimeout(() => {
-            alert(message);
-        }, 500);
+            const remainingMessages = document.querySelectorAll('.breakthrough-message');
+            remainingMessages.forEach(msg => {
+                if (msg.parentNode) {
+                    msg.parentNode.removeChild(msg);
+                }
+            });
+            console.log("二次清理完成");
+        }, 50);
+    }
+    
+    // 执行故事跳转
+    executeStoryTransition(nextStory) {
+        console.log(`开始执行故事跳转到 "${nextStory}"`);
+        
+        if (typeof gameEngine !== 'undefined' && gameEngine) {
+            if (gameEngine.storyData && typeof gameEngine.storyData.storyExists === 'function') {
+                if (gameEngine.storyData.storyExists(nextStory)) {
+                    console.log(`节点 "${nextStory}" 存在，执行跳转`);
+                    
+                    // 最后一次确保突破状态重置
+                    this.resetBreakthroughState();
+                    
+                    gameEngine.storyData.setCurrentStoryId(nextStory);
+                    gameEngine.loadCurrentStory();
+                    
+                    console.log("故事跳转完成");
+                } else {
+                    console.error(`节点 "${nextStory}" 不存在`);
+                    this.forceRestoreGameControls();
+                }
+            } else {
+                console.error("StoryData对象未正确初始化");
+                this.forceRestoreGameControls();
+            }
+        } else {
+            console.error("GameEngine未定义或不可用");
+            this.forceRestoreGameControls();
+        }
+    }
+    
+    // 处理autoAction中的突破（新增方法）
+    handleAutoActionBreakthrough() {
+        console.log("=== autoAction突破处理开始 ===");
+        
+        // 等待突破动画完成后，检查是否有待处理的选项显示
+        setTimeout(() => {
+            console.log("检查是否需要恢复游戏控制...");
+            
+            // 如果没有待跳转的故事节点，说明需要在当前节点显示选项
+            if (!this.pendingNextStory && typeof gameEngine !== 'undefined' && gameEngine) {
+                console.log("autoAction突破后，准备显示当前节点的选项");
+                
+                // 确保突破状态重置
+                this.resetBreakthroughState();
+                
+                // 调用游戏引擎的后续处理逻辑
+                if (typeof gameEngine.handlePostAutoAction === 'function') {
+                    gameEngine.handlePostAutoAction();
+                } else {
+                    // 备用方案：直接显示选项
+                    gameEngine.showChoicesOrContinue();
+                }
+            }
+        }, 1000); // 给突破动画留出时间
+    }
+    
+    // 强制恢复游戏控制（升级版）
+    forceRestoreGameControls() {
+        console.log("执行强制游戏控制恢复...");
+        
+        // 确保突破状态重置
+        this.resetBreakthroughState();
+        
+        // 强制调用游戏引擎的选项显示
+        if (typeof gameEngine !== 'undefined' && gameEngine) {
+            console.log("调用 gameEngine.showChoicesOrContinue()");
+            
+            // 延迟调用，确保状态已完全重置
+            setTimeout(() => {
+                this.resetBreakthroughState(); // 再次重置
+                gameEngine.showChoicesOrContinue();
+            }, 50);
+            
+            // 备用恢复机制
+            setTimeout(() => {
+                if (this.isShowingBreakthrough || this.isDisplayingBreakthrough) {
+                    console.warn("检测到状态未正确重置，执行紧急恢复");
+                    this.resetBreakthroughState();
+                    this.emergencyControlRestore();
+                }
+            }, 500);
+        } else {
+            console.error("GameEngine不可用，执行紧急恢复");
+            this.emergencyControlRestore();
+        }
+    }
+    
+    // 紧急控制恢复
+    emergencyControlRestore() {
+        console.log("执行紧急控制恢复...");
+        
+        const choicesArea = document.getElementById('choices-area');
+        const continueArea = document.getElementById('continue-area');
+        
+        // 强制显示继续按钮
+        if (continueArea) {
+            continueArea.style.display = 'block';
+            continueArea.innerHTML = `
+                <div style="text-align: center; margin: 20px;">
+                    <p style="color: #ffd700; margin-bottom: 15px;">游戏控制已恢复</p>
+                    <button onclick="gameEngine.showChoicesOrContinue()" style="
+                        background: linear-gradient(45deg, #4CAF50, #45a049);
+                        color: white;
+                        border: none;
+                        padding: 12px 24px;
+                        border-radius: 6px;
+                        cursor: pointer;
+                        font-size: 16px;
+                        margin: 5px;
+                    ">
+                        继续游戏
+                    </button>
+                    <button onclick="window.location.reload()" style="
+                        background: linear-gradient(45deg, #ff6b35, #ff5722);
+                        color: white;
+                        border: none;
+                        padding: 12px 24px;
+                        border-radius: 6px;
+                        cursor: pointer;
+                        font-size: 16px;
+                        margin: 5px;
+                    ">
+                        刷新页面
+                    </button>
+                </div>
+            `;
+            console.log("紧急控制恢复完成");
+        }
+        
+        if (choicesArea) {
+            choicesArea.style.display = 'none';
+        }
     }
     
     // 觉醒灵根
@@ -181,6 +702,10 @@ class Player {
         this.money = 0;
         this.items = [];
         this.currentSpiritualRoot = null;
+        this.isShowingBreakthrough = false; // 重置突破状态标志
+        this.isDisplayingBreakthrough = false; // 重置突破文本显示状态
+        this.breakthroughTextSpeed = 50; // 重置突破文本速度
+        this.pendingNextStory = null; // 重置待跳转的故事节点
         this.updateDisplay();
     }
     

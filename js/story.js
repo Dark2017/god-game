@@ -582,7 +582,10 @@ class StoryData {
             "read_jade_slip": {
                 text: "您仔细查看玉简上的文字，原来这是一本基础的修仙功法——《基础吐纳术》。功法虽然简单，但对初学者来说极为珍贵...",
                 autoAction: () => {
-                    return gameEngine.player.awakeSpiritualRoot();
+                    const result = gameEngine.player.awakeSpiritualRoot();
+                    // 检查是否有突破
+                    gameEngine.applyEffects({}, true);
+                    return result;
                 },
                 choices: [
                     {
@@ -651,22 +654,22 @@ class StoryData {
                 randomEvent: true,
                 outcomes: [
                     {
-                        probability: 0.25,
+                        probability: 0.5,
                         result: "breakthrough_success",
                         effects: { power: 500 }
                     },
                     {
-                        probability: 0.4,
+                        probability: 0.35,
                         result: "breakthrough_partial",
                         effects: { power: 200, damage: 20 }
                     },
                     {
-                        probability: 0.25,
+                        probability: 0.13,
                         result: "breakthrough_failure",
                         effects: { damage: 50 }
                     },
                     {
-                        probability: 0.1,
+                        probability: 0.02,
                         result: "breakthrough_death",
                         effects: { death: "走火入魔" }
                     }
@@ -752,7 +755,10 @@ class StoryData {
             "qingyun_sect": {
                 text: "青云宗坐落在云雾缭绕的青云山上，宗门弟子个个气质出尘。长老测试了您的灵根后，决定收您为外门弟子...",
                 autoAction: () => {
-                    return "您成为了青云宗外门弟子，获得了宗门基础功法《青云心诀》";
+                    const result = "您成为了青云宗外门弟子，获得了宗门基础功法《青云心诀》";
+                    // 应用效果并检查突破
+                    gameEngine.applyEffects({}, true);
+                    return result;
                 },
                 choices: [
                     {
@@ -840,22 +846,22 @@ class StoryData {
                 dynamicDifficulty: true,
                 outcomes: [
                     {
-                        probability: 0.3,
+                        probability: 0.6,
                         result: "outer_cave_quick_victory",
                         effects: { power: 100 }
                     },
                     {
-                        probability: 0.4,
+                        probability: 0.3,
                         result: "outer_cave_hard_fight",
-                        effects: { power: 150, damage: 30 }
+                        effects: { power: 150, damage: 20 }
                     },
                     {
-                        probability: 0.2,
+                        probability: 0.09,
                         result: "outer_cave_retreat",
-                        effects: { damage: 50 }
+                        effects: { damage: 30 }
                     },
                     {
-                        probability: 0.1,
+                        probability: 0.01,
                         result: "outer_cave_death",
                         effects: { death: "被邪修围攻致死" }
                     }
@@ -972,22 +978,22 @@ class StoryData {
                 dynamicDifficulty: true,
                 outcomes: [
                     {
-                        probability: 0.15,
+                        probability: 0.4,
                         result: "ritual_heroic_victory",
                         effects: { power: 500 }
                     },
                     {
-                        probability: 0.25,
-                        result: "ritual_hard_victory",
-                        effects: { power: 300, damage: 50 }
-                    },
-                    {
                         probability: 0.35,
-                        result: "ritual_partial_success",
-                        effects: { power: 150, damage: 70 }
+                        result: "ritual_hard_victory",
+                        effects: { power: 300, damage: 30 }
                     },
                     {
-                        probability: 0.25,
+                        probability: 0.2,
+                        result: "ritual_partial_success",
+                        effects: { power: 150, damage: 40 }
+                    },
+                    {
+                        probability: 0.05,
                         result: "ritual_death",
                         effects: { death: "被血修炼制成血傀" }
                     }
@@ -1067,27 +1073,27 @@ class StoryData {
                 dynamicDifficulty: true,
                 outcomes: [
                     {
-                        probability: 0.05,
+                        probability: 0.2,
                         result: "demon_lord_perfect_victory",
                         effects: { power: 2000 }
                     },
                     {
-                        probability: 0.15,
+                        probability: 0.35,
                         result: "demon_lord_victory",
-                        effects: { power: 1500, damage: 60 }
-                    },
-                    {
-                        probability: 0.25,
-                        result: "demon_lord_pyrrhic_victory",
-                        effects: { power: 800, damage: 90 }
-                    },
-                    {
-                        probability: 0.25,
-                        result: "demon_lord_escape",
-                        effects: { power: 200, damage: 80 }
+                        effects: { power: 1500, damage: 40 }
                     },
                     {
                         probability: 0.3,
+                        result: "demon_lord_pyrrhic_victory",
+                        effects: { power: 800, damage: 60 }
+                    },
+                    {
+                        probability: 0.1,
+                        result: "demon_lord_escape",
+                        effects: { power: 200, damage: 50 }
+                    },
+                    {
+                        probability: 0.05,
                         result: "demon_lord_death",
                         effects: { death: "被魔物撕碎吞噬" }
                     }
@@ -1202,22 +1208,22 @@ class StoryData {
                 randomEvent: true,
                 outcomes: [
                     {
-                        probability: 0.2,
+                        probability: 0.5,
                         result: "golden_core_success",
                         effects: { power: 5000 }
                     },
                     {
-                        probability: 0.4,
+                        probability: 0.35,
                         result: "golden_core_partial",
-                        effects: { power: 2000, damage: 30 }
+                        effects: { power: 2000, damage: 20 }
                     },
                     {
-                        probability: 0.3,
+                        probability: 0.13,
                         result: "golden_core_failure",
-                        effects: { damage: 60 }
+                        effects: { damage: 40 }
                     },
                     {
-                        probability: 0.1,
+                        probability: 0.02,
                         result: "golden_core_death",
                         effects: { death: "渡劫失败" }
                     }
@@ -1343,22 +1349,22 @@ class StoryData {
                 randomEvent: true,
                 outcomes: [
                     {
-                        probability: 0.15,
+                        probability: 0.35,
                         result: "nascent_soul_success",
                         effects: { power: 15000 }
                     },
                     {
-                        probability: 0.35,
+                        probability: 0.45,
                         result: "nascent_soul_partial",
-                        effects: { power: 8000, damage: 40 }
+                        effects: { power: 8000, damage: 30 }
                     },
                     {
-                        probability: 0.4,
+                        probability: 0.18,
                         result: "nascent_soul_failure",
-                        effects: { damage: 80 }
+                        effects: { damage: 60 }
                     },
                     {
-                        probability: 0.1,
+                        probability: 0.02,
                         result: "nascent_soul_death",
                         effects: { death: "心魔入侵" }
                     }
@@ -1408,22 +1414,22 @@ class StoryData {
                 randomEvent: true,
                 outcomes: [
                     {
-                        probability: 0.1,
+                        probability: 0.2,
                         result: "tribulation_perfect",
                         effects: { power: 30000 }
                     },
                     {
-                        probability: 0.2,
-                        result: "tribulation_success",
-                        effects: { power: 20000, damage: 20 }
-                    },
-                    {
                         probability: 0.3,
-                        result: "tribulation_partial",
-                        effects: { power: 10000, damage: 60 }
+                        result: "tribulation_success",
+                        effects: { power: 20000, damage: 15 }
                     },
                     {
-                        probability: 0.4,
+                        probability: 0.35,
+                        result: "tribulation_partial",
+                        effects: { power: 10000, damage: 40 }
+                    },
+                    {
+                        probability: 0.15,
                         result: "tribulation_death",
                         effects: { death: "渡劫失败" }
                     }
@@ -1769,7 +1775,10 @@ class StoryData {
             "study_ancient_markings": {
                 text: "经过仔细研读，您发现这些刻痕记录的是一套古老的修炼心法要诀。虽然不完整，但对您的修炼颇有启发...",
                 autoAction: () => {
-                    return "您领悟了古代修炼心法的部分精髓！";
+                    const result = "您领悟了古代修炼心法的部分精髓！";
+                    // 应用增强效果并检查突破
+                    gameEngine.applyEffects({ power: 100 }, true);
+                    return result;
                 },
                 choices: [
                     {
@@ -2027,7 +2036,10 @@ class StoryData {
             "respect_remains": {
                 text: "您恭敬地向前辈遗骸行礼，表达敬意。突然，一道微光从骨骸中飞出，融入您的体内...",
                 autoAction: () => {
-                    return "前辈英灵赐福，您的悟性大增！";
+                    const result = "前辈英灵赐福，您的悟性大增！";
+                    // 应用效果并检查突破
+                    gameEngine.applyEffects({}, true);
+                    return result;
                 },
                 choices: [
                     {
@@ -2181,7 +2193,10 @@ class StoryData {
             "liehuo_sect": {
                 text: "烈火门以修炼火系功法著称，门人个个实战能力极强。经过测试，您被收为外门弟子...",
                 autoAction: () => {
-                    return "您获得了烈火门基础功法《烈焰心诀》";
+                    const result = "您获得了烈火门基础功法《烈焰心诀》";
+                    // 应用效果并检查突破
+                    gameEngine.applyEffects({}, true);
+                    return result;
                 },
                 choices: [
                     {
@@ -2200,7 +2215,10 @@ class StoryData {
             "youming_valley": {
                 text: "幽冥谷位于阴森的山谷中，这里的修炼方法虽然危险，但进展极快。谷主看中了您的潜质...",
                 autoAction: () => {
-                    return "您获得了幽冥谷秘传功法《幽冥鬼诀》";
+                    const result = "您获得了幽冥谷秘传功法《幽冥鬼诀》";
+                    // 应用效果并检查突破
+                    gameEngine.applyEffects({}, true);
+                    return result;
                 },
                 choices: [
                     {
@@ -2709,7 +2727,10 @@ class StoryData {
             "bury_remains": {
                 text: "您为前辈安葬遗骸，这份仁义之心感动了天地。一道功德之光降下，不仅净化了您的心灵，还提升了您的悟性...",
                 autoAction: () => {
-                    return "您获得功德加持，修炼天赋大幅提升！";
+                    const result = "您获得功德加持，修炼天赋大幅提升！";
+                    // 应用效果并检查突破
+                    gameEngine.applyEffects({}, true);
+                    return result;
                 },
                 choices: [
                     {
@@ -2958,7 +2979,10 @@ class StoryData {
             "outer_cave_search": {
                 text: "您仔细搜索外层区域，发现了邪修的一些情报和补给品...",
                 autoAction: () => {
-                    return "您获得了魔窟地图和一些恢复丹药！";
+                    const result = "您获得了魔窟地图和一些恢复丹药！";
+                    // 应用效果并检查突破
+                    gameEngine.applyEffects({}, true);
+                    return result;
                 },
                 choices: [
                     {
@@ -3160,7 +3184,10 @@ class StoryData {
             "destroy_demon_cave": {
                 text: "您决定彻底摧毁这个邪恶之地，使用强大的法术引发洞穴坍塌...",
                 autoAction: () => {
-                    return "魔窟被完全摧毁，您为附近的村民除去了一大祸害！";
+                    const result = "魔窟被完全摧毁，您为附近的村民除去了一大祸害！";
+                    // 应用效果并检查突破
+                    gameEngine.applyEffects({}, true);
+                    return result;
                 },
                 choices: [
                     {
@@ -3374,7 +3401,10 @@ class StoryData {
             "study_array": {
                 text: "您仔细研究阵法的构造原理，发现这是一个非常精妙的守护阵法。通过观察符文的排列和能量流动，您对阵法有了初步的理解...",
                 autoAction: () => {
-                    return "您的阵法知识大增，对修仙世界的认识更加深刻！";
+                    const result = "您的阵法知识大增，对修仙世界的认识更加深刻！";
+                    // 应用效果并检查突破
+                    gameEngine.applyEffects({}, true);
+                    return result;
                 },
                 choices: [
                     {
@@ -3906,7 +3936,10 @@ class StoryData {
             "complete_ancient_method": {
                 text: "经过长时间的努力，您成功拼凑出了完整的古代心法。这套功法远比基础吐纳术高深...",
                 autoAction: () => {
-                    return "您获得了完整的《太古玄功》！";
+                    const result = "您获得了完整的《太古玄功》！";
+                    // 应用效果并检查突破
+                    gameEngine.applyEffects({}, true);
+                    return result;
                 },
                 choices: [
                     {
@@ -4005,7 +4038,10 @@ class StoryData {
             "study_notes": {
                 text: "您仔细研读前辈的修炼心得，从中获得了许多宝贵的经验和启发...",
                 autoAction: () => {
-                    return "您的修炼经验大增，避免了许多弯路！";
+                    const result = "您的修炼经验大增，避免了许多弯路！";
+                    // 应用效果并检查突破
+                    gameEngine.applyEffects({}, true);
+                    return result;
                 },
                 choices: [
                     {
@@ -4387,7 +4423,10 @@ class StoryData {
             "vigil_three_days": {
                 text: "您为前辈守孝三日，这段时间的反思让您对修炼有了更深的领悟...",
                 autoAction: () => {
-                    return "功德加身，修炼天赋再次提升！";
+                    const result = "功德加身，修炼天赋再次提升！";
+                    // 应用效果并检查突破
+                    gameEngine.applyEffects({}, true);
+                    return result;
                 },
                 choices: [
                     {
@@ -4921,7 +4960,10 @@ class StoryData {
             "destroy_demon_sword": {
                 text: "您彻底销毁了魔剑，这个明智的选择为世间除去了一大祸害...",
                 autoAction: () => {
-                    return "您获得了巨大的功德，天道嘉奖！";
+                    const result = "您获得了巨大的功德，天道嘉奖！";
+                    // 应用效果并检查突破
+                    gameEngine.applyEffects({}, true);
+                    return result;
                 },
                 choices: [
                     {
@@ -5604,7 +5646,10 @@ class StoryData {
             "escort_villagers": {
                 text: "您护送村民安全离开魔窟，这份善举为您积累了功德...",
                 autoAction: () => {
-                    return "您获得了功德加持，修炼天赋提升！";
+                    const result = "您获得了功德加持，修炼天赋提升！";
+                    // 应用效果并检查突破
+                    gameEngine.applyEffects({}, true);
+                    return result;
                 },
                 choices: [
                     {
@@ -5901,6 +5946,134 @@ class StoryData {
                 ]
             },
             
+            "herb_great_success": {
+                text: "您成功获得了极品灵药！这株千年灵芝蕴含着巨大的药力，不仅提升了您的修为，还改善了您的体质...",
+                choices: [
+                    {
+                        text: "立即炼化药力",
+                        nextStory: "consume_spirit_fruit",
+                        effects: { power: 200 }
+                    },
+                    {
+                        text: "将灵药炼制成丹",
+                        nextStory: "refine_spirit_pill",
+                        effects: { power: 100, wisdom: 1, age: 2 }
+                    },
+                    {
+                        text: "保存起来以备后用",
+                        nextStory: "save_spirit_fruit",
+                        effects: { age: 1 }
+                    }
+                ]
+            },
+            
+            "herb_partial_success": {
+                text: "您获得了灵药，但在过程中受了些伤。虽然有收获，但也付出了代价...",
+                choices: [
+                    {
+                        text: "立即服用灵药疗伤",
+                        nextStory: "medicated_cultivation",
+                        effects: { power: 150 }
+                    },
+                    {
+                        text: "先疗伤再处理灵药",
+                        nextStory: "heal_injuries",
+                        effects: { age: 2 }
+                    },
+                    {
+                        text: "忍痛继续寻找机缘",
+                        nextStory: "herb_hunting",
+                        effects: { power: 100, age: 1 }
+                    }
+                ]
+            },
+            
+            "herb_failure": {
+                text: "您没能获得灵药，反而被守护灵药的妖兽重伤。看来有些机缘需要足够的实力才能获得...",
+                choices: [
+                    {
+                        text: "立即撤退疗伤",
+                        nextStory: "emergency_healing",
+                        effects: { age: 5 }
+                    },
+                    {
+                        text: "尝试与妖兽和解",
+                        nextStory: "negotiate_with_beast",
+                        effects: { wisdom: 1, age: 1 }
+                    },
+                    {
+                        text: "强行再次尝试",
+                        nextStory: "risky_spirit_herb",
+                        effects: { power: 50 },
+                        riskLevel: "extreme"
+                    }
+                ]
+            },
+            
+            "negotiate_with_beast": {
+                text: "您尝试与守护灵药的妖兽沟通，发现它只是在保护自己的栖息地...",
+                choices: [
+                    {
+                        text: "承诺不再打扰，和平离开",
+                        nextStory: "peaceful_retreat",
+                        effects: { wisdom: 2, age: 1 }
+                    },
+                    {
+                        text: "提出交换条件",
+                        nextStory: "beast_negotiation",
+                        effects: { wisdom: 1, age: 2 }
+                    }
+                ]
+            },
+            
+            "peaceful_retreat": {
+                text: "您和平地离开了妖兽的领地，虽然没有得到灵药，但也避免了更大的伤亡...",
+                choices: [
+                    {
+                        text: "寻找其他机缘",
+                        nextStory: "seek_other_opportunities",
+                        effects: { age: 2 }
+                    },
+                    {
+                        text: "返回修炼",
+                        nextStory: "steady_progress_cultivation",
+                        effects: { power: 100, age: 3 }
+                    }
+                ]
+            },
+            
+            "beast_negotiation": {
+                text: "经过一番交流，妖兽同意用一些普通灵药与您交换人类的丹药...",
+                choices: [
+                    {
+                        text: "同意交换",
+                        nextStory: "herb_trade_success",
+                        effects: { power: 150, wisdom: 1 }
+                    },
+                    {
+                        text: "拒绝交换",
+                        nextStory: "peaceful_retreat",
+                        effects: { age: 1 }
+                    }
+                ]
+            },
+            
+            "herb_trade_success": {
+                text: "交换成功！虽然得到的不是最好的灵药，但这次和平的交易让您学到了很多...",
+                choices: [
+                    {
+                        text: "继续探索",
+                        nextStory: "herb_hunting",
+                        effects: { power: 100, age: 2 }
+                    },
+                    {
+                        text: "返回修炼",
+                        nextStory: "steady_progress_cultivation",
+                        effects: { power: 150, age: 3 }
+                    }
+                ]
+            },
+            
             "secret_chamber_exploration": {
                 text: "您探索了魔窟的密室，发现了许多珍贵的功法和宝物...",
                 choices: [
@@ -6079,7 +6252,10 @@ class StoryData {
             "ultimate_inheritance": {
                 text: "您获得了远古仙人的完整传承！这份传承不仅包含了绝世功法，还有仙人对天道的感悟和飞升的秘密。您的修炼天赋和境界都得到了质的飞跃...",
                 autoAction: () => {
-                    return "您获得了仙人传承，修为暴涨，已经接近飞升的门槛！";
+                    const result = "您获得了仙人传承，修为暴涨，已经接近飞升的门槛！";
+                    // 应用效果并检查突破
+                    gameEngine.applyEffects({}, true);
+                    return result;
                 },
                 choices: [
                     {
@@ -6098,6 +6274,1110 @@ class StoryData {
                         effects: { wisdom: 10, age: 30 }
                     }
                 ]
+            },
+            
+            // 补齐缺失的randomEvent result节点
+            "bleeding_death": {
+                text: "伤势过重，您失血过多而死。修仙路上充满危险，一步不慎就会万劫不复...",
+                isEnding: true,
+                endingType: "death"
+            },
+            
+            "dangerous_situation": {
+                text: "您陷入了极其危险的境地，虽然暂时保住了性命，但处境艰难...",
+                choices: [
+                    {
+                        text: "拼死一搏",
+                        nextStory: "heroic_advance",
+                        effects: { power: 200 },
+                        riskLevel: "extreme"
+                    },
+                    {
+                        text: "寻找逃脱机会",
+                        nextStory: "tactical_retreat",
+                        effects: { age: 1 }
+                    }
+                ]
+            },
+            
+            "sabotage_partial": {
+                text: "您的破坏行动部分成功，虽然没有完全阻止仪式，但也造成了一定干扰...",
+                choices: [
+                    {
+                        text: "继续破坏",
+                        nextStory: "stop_ritual",
+                        effects: { power: 100 }
+                    },
+                    {
+                        text: "立即撤退",
+                        nextStory: "tactical_retreat",
+                        effects: { age: 1 }
+                    }
+                ]
+            },
+            
+            "tournament_good_showing": {
+                text: "虽然没有获得第一，但您在比武中表现不俗，获得了同门的认可...",
+                choices: [
+                    {
+                        text: "继续努力修炼",
+                        nextStory: "combat_training",
+                        effects: { power: 200, age: 3 }
+                    },
+                    {
+                        text: "专心内功修炼",
+                        nextStory: "internal_cultivation",
+                        effects: { power: 250, age: 5 }
+                    }
+                ]
+            },
+            
+            "tournament_injury": {
+                text: "比武中您受了重伤，需要时间恢复...",
+                choices: [
+                    {
+                        text: "专心疗伤",
+                        nextStory: "recovery_period",
+                        effects: { age: 5 }
+                    },
+                    {
+                        text: "边疗伤边修炼",
+                        nextStory: "healing_cultivation",
+                        effects: { power: 100, age: 8 }
+                    }
+                ]
+            },
+            
+            "team_success": {
+                text: "团队任务成功完成！虽然收获要分享，但积累了宝贵的团队作战经验...",
+                choices: [
+                    {
+                        text: "继续团队任务",
+                        nextStory: "team_missions",
+                        effects: { power: 300, age: 5 }
+                    },
+                    {
+                        text: "申请独立任务",
+                        nextStory: "solo_missions",
+                        effects: { power: 200, age: 3 }
+                    }
+                ]
+            },
+            
+            "team_conflict": {
+                text: "团队内部出现了分歧和冲突，虽然任务完成了但过程并不愉快...",
+                choices: [
+                    {
+                        text: "继续团队合作",
+                        nextStory: "team_missions",
+                        effects: { power: 150, age: 3 }
+                    },
+                    {
+                        text: "选择独立行动",
+                        nextStory: "solo_missions",
+                        effects: { power: 200, age: 2 }
+                    }
+                ]
+            },
+            
+            "team_disaster": {
+                text: "团队任务遭遇重大挫折，多名队友受伤，您也未能幸免...",
+                choices: [
+                    {
+                        text: "救助队友",
+                        nextStory: "team_missions",
+                        effects: { wisdom: 2, age: 2 }
+                    },
+                    {
+                        text: "专心自保",
+                        nextStory: "recovery_period",
+                        effects: { age: 3 }
+                    }
+                ]
+            },
+            
+            "risky_success": {
+                text: "冒险获得了成功！虽然过程惊险，但收获颇丰...",
+                choices: [
+                    {
+                        text: "继续冒险修炼",
+                        nextStory: "risky_cultivation",
+                        effects: { power: 200, age: 2 },
+                        riskLevel: "high"
+                    },
+                    {
+                        text: "改为稳妥修炼",
+                        nextStory: "careful_cultivation",
+                        effects: { power: 150, age: 3 }
+                    }
+                ]
+            },
+            
+            "risky_setback": {
+                text: "冒险遭遇了挫折，不仅受了伤还延误了修炼进度...",
+                choices: [
+                    {
+                        text: "吸取教训，谨慎行事",
+                        nextStory: "careful_cultivation",
+                        effects: { power: 100, age: 5 }
+                    },
+                    {
+                        text: "不服输，继续冒险",
+                        nextStory: "risky_cultivation",
+                        effects: { power: 80, age: 2 },
+                        riskLevel: "high"
+                    }
+                ]
+            },
+            
+            "risky_failure": {
+                text: "冒险彻底失败，您付出了沉重的代价...",
+                choices: [
+                    {
+                        text: "专心疗伤恢复",
+                        nextStory: "emergency_healing",
+                        effects: { age: 8 }
+                    },
+                    {
+                        text: "强撑继续修炼",
+                        nextStory: "cultivate_injured",
+                        effects: { power: 50, damage: 20 },
+                        riskLevel: "medium"
+                    }
+                ]
+            },
+            
+            "immortal_inheritance": {
+                text: "您获得了仙人传承！这份传承包含了超越凡俗的修炼秘法...",
+                choices: [
+                    {
+                        text: "立即修炼仙法",
+                        nextStory: "ultimate_inheritance",
+                        effects: { power: 1500, age: 10 }
+                    },
+                    {
+                        text: "稳固基础后再学",
+                        nextStory: "consolidate_gains",
+                        effects: { power: 800, age: 5 }
+                    }
+                ]
+            },
+            
+            "minor_blessing": {
+                text: "您获得了一些小的机缘和祝福，实力有所提升...",
+                choices: [
+                    {
+                        text: "继续寻找更大机缘",
+                        nextStory: "seek_immortal_fate",
+                        effects: { power: 200, age: 5 }
+                    },
+                    {
+                        text: "满足现状，稳步修炼",
+                        nextStory: "steady_progress",
+                        effects: { power: 300, age: 8 }
+                    }
+                ]
+            },
+            
+            "dangerous_trial": {
+                text: "您经历了危险的试炼，虽然受伤但也获得了成长...",
+                choices: [
+                    {
+                        text: "继续接受试炼",
+                        nextStory: "seek_immortal_fate",
+                        effects: { power: 300, age: 3 },
+                        riskLevel: "high"
+                    },
+                    {
+                        text: "休息恢复",
+                        nextStory: "heal_injuries",
+                        effects: { age: 3 }
+                    }
+                ]
+            },
+            
+            "cursed_fate": {
+                text: "您遭遇了诅咒，身体和修为都受到了不良影响...",
+                choices: [
+                    {
+                        text: "寻找解咒方法",
+                        nextStory: "seek_purification",
+                        effects: { age: 10 }
+                    },
+                    {
+                        text: "强行修炼对抗诅咒",
+                        nextStory: "fight_corruption",
+                        effects: { power: 100, damage: 30 },
+                        riskLevel: "high"
+                    }
+                ]
+            },
+            
+            "corruption_victory": {
+                text: "您成功抵御了邪恶的侵蚀，不仅保持了本心，还增强了意志力...",
+                choices: [
+                    {
+                        text: "继续坚持正道",
+                        nextStory: "switch_to_righteous",
+                        effects: { power: 200, wisdom: 2, age: 5 }
+                    },
+                    {
+                        text: "传授抗邪经验",
+                        nextStory: "teach_newcomers",
+                        effects: { wisdom: 3, age: 3 }
+                    }
+                ]
+            },
+            
+            "corruption_struggle": {
+                text: "您在与邪恶的斗争中苦苦支撑，虽然暂时获胜但付出了代价...",
+                choices: [
+                    {
+                        text: "继续抵抗",
+                        nextStory: "resist_corruption",
+                        effects: { power: 100, age: 3 }
+                    },
+                    {
+                        text: "寻求外援",
+                        nextStory: "seek_elder_help",
+                        effects: { age: 2 }
+                    }
+                ]
+            },
+            
+            "corruption_defeat": {
+                text: "您败给了心中的邪恶，神智逐渐迷失...",
+                isEnding: true,
+                endingType: "corruption"
+            },
+            
+            "foundation_success": {
+                text: "您成功突破到筑基期！丹田中筑起了坚实的根基，修为大增...",
+                choices: [
+                    {
+                        text: "稳固筑基境界",
+                        nextStory: "consolidate_gains",
+                        effects: { power: 400, age: 5 }
+                    },
+                    {
+                        text: "冲击金丹期",
+                        nextStory: "attempt_golden_core",
+                        effects: { power: 600, age: 8 }
+                    }
+                ]
+            },
+            
+            "foundation_partial": {
+                text: "筑基半成，虽然实力提升但根基不稳，需要继续巩固...",
+                choices: [
+                    {
+                        text: "专心巩固根基",
+                        nextStory: "further_consolidation",
+                        effects: { power: 200, age: 8 }
+                    },
+                    {
+                        text: "冒险继续突破",
+                        nextStory: "foundation_breakthrough",
+                        effects: { power: 300, age: 3 },
+                        riskLevel: "medium"
+                    }
+                ]
+            },
+            
+            "foundation_failure": {
+                text: "筑基失败，不仅没有突破还受了内伤...",
+                choices: [
+                    {
+                        text: "疗伤后重新尝试",
+                        nextStory: "heal_injuries",
+                        effects: { age: 5 }
+                    },
+                    {
+                        text: "放弃突破，稳固当前境界",
+                        nextStory: "consolidate_current",
+                        effects: { power: 100, age: 3 }
+                    }
+                ]
+            },
+            
+            "spirit_fruit_great_effect": {
+                text: "灵果的效果超乎想象！您的修为暴涨，体质也得到了极大改善...",
+                choices: [
+                    {
+                        text: "趁势突破境界",
+                        nextStory: "foundation_breakthrough",
+                        effects: { power: 300, age: 2 }
+                    },
+                    {
+                        text: "稳固收获",
+                        nextStory: "consolidate_gains",
+                        effects: { power: 200, age: 5 }
+                    }
+                ]
+            },
+            
+            "spirit_fruit_normal_effect": {
+                text: "灵果有一定效果，但也带来了轻微的副作用...",
+                choices: [
+                    {
+                        text: "继续修炼",
+                        nextStory: "steady_progress_cultivation",
+                        effects: { power: 150, age: 3 }
+                    },
+                    {
+                        text: "休息调理",
+                        nextStory: "heal_injuries",
+                        effects: { age: 2 }
+                    }
+                ]
+            },
+            
+            "spirit_fruit_overdose": {
+                text: "灵果的药力过于强烈，您的身体无法承受...",
+                choices: [
+                    {
+                        text: "立即疗伤",
+                        nextStory: "emergency_healing",
+                        effects: { age: 8 }
+                    },
+                    {
+                        text: "尝试消化药力",
+                        nextStory: "stabilize_power",
+                        effects: { power: 100, damage: 20 },
+                        riskLevel: "high"
+                    }
+                ]
+            },
+            
+            "sword_perfect_refine": {
+                text: "您完美地炼化了魔剑，不仅获得了强大力量，还净化了魔剑的邪恶气息...",
+                choices: [
+                    {
+                        text: "以正道之心使用魔剑",
+                        nextStory: "heroic_return",
+                        effects: { power: 1500, wisdom: 3 }
+                    }
+                ]
+            },
+            
+            "sword_partial_refine": {
+                text: "您部分炼化了魔剑，获得了力量但也受到了一些影响...",
+                choices: [
+                    {
+                        text: "继续净化魔剑",
+                        nextStory: "purify_demon_sword",
+                        effects: { power: 800, age: 5 }
+                    },
+                    {
+                        text: "封印魔剑的邪恶部分",
+                        nextStory: "seal_demon_sword",
+                        effects: { power: 600, wisdom: 1 }
+                    }
+                ]
+            },
+            
+            "sword_corruption": {
+                text: "魔剑的邪恶力量吞噬了您的心智...",
+                isEnding: true,
+                endingType: "corruption"
+            },
+            
+            "challenge_victory": {
+                text: "您在挑战中获得了胜利！实力大增，也赢得了更多人的尊敬...",
+                choices: [
+                    {
+                        text: "继续挑战更强对手",
+                        nextStory: "challenge_stronger_opponents",
+                        effects: { power: 200, age: 3 }
+                    },
+                    {
+                        text: "专心修炼巩固实力",
+                        nextStory: "internal_cultivation",
+                        effects: { power: 300, age: 5 }
+                    }
+                ]
+            },
+            
+            "challenge_draw": {
+                text: "与强者的比试以平手告终，虽然没有胜负，但您从中学到了很多...",
+                choices: [
+                    {
+                        text: "继续切磋学习",
+                        nextStory: "combat_training",
+                        effects: { power: 150, age: 2 }
+                    },
+                    {
+                        text: "回去思考感悟",
+                        nextStory: "deep_meditation",
+                        effects: { wisdom: 2, age: 3 }
+                    }
+                ]
+            },
+            
+            "challenge_defeat": {
+                text: "您在挑战中败北，虽然受伤但也认识到了自己的不足...",
+                choices: [
+                    {
+                        text: "努力修炼准备再战",
+                        nextStory: "intensive_training",
+                        effects: { power: 200, age: 8 }
+                    },
+                    {
+                        text: "专心疗伤",
+                        nextStory: "recovery_period",
+                        effects: { age: 5 }
+                    }
+                ]
+            },
+            
+            "accelerated_success": {
+                text: "激进的修炼方法获得了成功！您的实力突飞猛进...",
+                choices: [
+                    {
+                        text: "继续激进修炼",
+                        nextStory: "risky_cultivation",
+                        effects: { power: 300, age: 2 },
+                        riskLevel: "high"
+                    },
+                    {
+                        text: "改为稳妥修炼",
+                        nextStory: "steady_progress_cultivation",
+                        effects: { power: 250, age: 5 }
+                    }
+                ]
+            },
+            
+            "accelerated_normal": {
+                text: "激进修炼有了一定效果，但也带来了副作用...",
+                choices: [
+                    {
+                        text: "继续这种方法",
+                        nextStory: "accelerated_cultivation",
+                        effects: { power: 200, age: 3 }
+                    },
+                    {
+                        text: "改为保守方法",
+                        nextStory: "careful_cultivation",
+                        effects: { power: 150, age: 5 }
+                    }
+                ]
+            },
+            
+            "accelerated_backlash": {
+                text: "激进修炼导致了严重的反噬，您的身体受到了重创...",
+                choices: [
+                    {
+                        text: "立即停止，专心疗伤",
+                        nextStory: "emergency_healing",
+                        effects: { age: 10 }
+                    },
+                    {
+                        text: "咬牙坚持",
+                        nextStory: "cultivate_injured",
+                        effects: { power: 80, damage: 30 },
+                        riskLevel: "extreme"
+                    }
+                ]
+            },
+            
+            "valley_master_victory": {
+                text: "您击败了幽冥谷主，成为了新的谷主！拥有了整个幽冥谷的资源和权力...",
+                choices: [
+                    {
+                        text: "改革幽冥谷，走正道",
+                        nextStory: "reform_evil_sect",
+                        effects: { power: 1000, wisdom: 5, age: 20 }
+                    },
+                    {
+                        text: "继承邪道传统",
+                        nextStory: "evil_sect_leader",
+                        effects: { power: 1500, age: 15 }
+                    }
+                ]
+            },
+            
+            "valley_master_defeat": {
+                text: "您败给了谷主，虽然保住了性命，但也深深认识到了实力的差距...",
+                choices: [
+                    {
+                        text: "努力修炼准备复仇",
+                        nextStory: "intensive_evil_training",
+                        effects: { power: 300, age: 10 }
+                    },
+                    {
+                        text: "离开幽冥谷",
+                        nextStory: "leave_evil_sect",
+                        effects: { age: 3 }
+                    }
+                ]
+            },
+            
+            "valley_master_death": {
+                text: "您败于谷主之手，邪道之路就此终结...",
+                isEnding: true,
+                endingType: "death"
+            },
+            
+            "evil_mission_success": {
+                text: "危险的邪道任务成功完成，您的实力和地位都得到了提升...",
+                choices: [
+                    {
+                        text: "继续接受更难任务",
+                        nextStory: "dangerous_evil_mission",
+                        effects: { power: 300, age: 3 },
+                        riskLevel: "high"
+                    },
+                    {
+                        text: "专心修炼邪功",
+                        nextStory: "focus_evil_training",
+                        effects: { power: 400, age: 8 }
+                    }
+                ]
+            },
+            
+            "evil_mission_corruption": {
+                text: "任务完成了，但过程中您受到了邪恶力量的侵蚀...",
+                choices: [
+                    {
+                        text: "抵抗邪恶侵蚀",
+                        nextStory: "fight_corruption",
+                        effects: { power: 200, damage: 20 }
+                    },
+                    {
+                        text: "接受邪恶力量",
+                        nextStory: "embrace_evil",
+                        effects: { power: 400 },
+                        riskLevel: "extreme"
+                    }
+                ]
+            },
+            
+            "evil_mission_death": {
+                text: "危险的邪道任务失败，您付出了生命的代价...",
+                isEnding: true,
+                endingType: "death"
+            },
+            
+            "fast_evil_success": {
+                text: "急速修炼邪功获得了成功，您的实力快速提升...",
+                choices: [
+                    {
+                        text: "继续加速修炼",
+                        nextStory: "accelerate_evil_cultivation",
+                        effects: { power: 400, age: 2 },
+                        riskLevel: "high"
+                    },
+                    {
+                        text: "稳固当前成果",
+                        nextStory: "steady_evil_cultivation",
+                        effects: { power: 300, age: 5 }
+                    }
+                ]
+            },
+            
+            "fast_evil_backlash": {
+                text: "急功近利导致了邪功反噬，虽然获得了力量但付出了代价...",
+                choices: [
+                    {
+                        text: "吸取教训，改为稳妥修炼",
+                        nextStory: "cautious_evil_path",
+                        effects: { power: 200, age: 8 }
+                    },
+                    {
+                        text: "继续冒险",
+                        nextStory: "accelerate_evil_cultivation",
+                        effects: { power: 150, age: 3 },
+                        riskLevel: "extreme"
+                    }
+                ]
+            },
+            
+            "fast_evil_death": {
+                text: "急功近利让您走火入魔，邪功反噬致死...",
+                isEnding: true,
+                endingType: "death"
+            },
+            
+            "ambush_partial": {
+                text: "偷袭部分成功，您击倒了一些敌人但也暴露了位置...",
+                choices: [
+                    {
+                        text: "继续战斗",
+                        nextStory: "outer_cave_hard_fight",
+                        effects: { power: 100 }
+                    },
+                    {
+                        text: "立即撤退",
+                        nextStory: "tactical_retreat",
+                        effects: { age: 1 }
+                    }
+                ]
+            },
+            
+            "seal_break_success": {
+                text: "您成功破解了禁制，获得了宝库中的所有珍宝...",
+                choices: [
+                    {
+                        text: "继续挑战头领",
+                        nextStory: "challenge_demon_lord",
+                        effects: { power: 400 }
+                    }
+                ]
+            },
+            
+            "seal_break_injured": {
+                text: "虽然破解了禁制，但您也在过程中受了重伤...",
+                choices: [
+                    {
+                        text: "立即疗伤",
+                        nextStory: "heal_in_cave",
+                        effects: { power: 200, age: 3 }
+                    },
+                    {
+                        text: "带伤继续战斗",
+                        nextStory: "challenge_demon_lord",
+                        effects: { power: 250, damage: 30 }
+                    }
+                ]
+            },
+            
+            "seal_break_failure": {
+                text: "强行破解失败，您受了重伤但没有得到任何收获...",
+                choices: [
+                    {
+                        text: "放弃宝库，直接对付头领",
+                        nextStory: "abandon_treasury",
+                        effects: { age: 1 }
+                    },
+                    {
+                        text: "疗伤后再试",
+                        nextStory: "heal_in_cave",
+                        effects: { age: 5 }
+                    }
+                ]
+            },
+            
+            "seal_break_death": {
+                text: "强行破解禁制导致您中了致命的毒瘴...",
+                isEnding: true,
+                endingType: "death"
+            },
+            
+            "stabilize_failure": {
+                text: "您无法稳定体内狂乱的灵力，最终走火入魔身死道消...",
+                isEnding: true,
+                endingType: "death"
+            },
+            
+            "moss_beneficial": {
+                text: "苔藓的效果超出了您的预期！体内灵力大增，修炼天赋也得到了提升...",
+                choices: [
+                    {
+                        text: "继续探索，寻找更多机缘",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 60 }
+                    }
+                ]
+            },
+            
+            "moss_mild_effect": {
+                text: "苔藓有一定效果，但也带来了轻微的副作用。您感到有些头晕，但整体实力有所提升...",
+                choices: [
+                    {
+                        text: "休息片刻后继续",
+                        nextStory: "rest_and_continue",
+                        effects: { age: 1 }
+                    },
+                    {
+                        text: "忍受不适，继续探索",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 30 }
+                    }
+                ]
+            },
+            
+            "moss_adverse_reaction": {
+                text: "苔藓对您产生了不良反应！体内出现了排斥现象，您感到非常不适...",
+                choices: [
+                    {
+                        text: "立即停止探索，专心调理",
+                        nextStory: "emergency_recovery",
+                        effects: { age: 3 }
+                    },
+                    {
+                        text: "强忍不适，继续前进",
+                        nextStory: "cave_core_entry",
+                        effects: { damage: 10 }
+                    }
+                ]
+            },
+            
+            "evil_power_surge": {
+                text: "您的修为突飞猛进，实力大增！但您发现自己的性情开始变得冷酷无情...",
+                choices: [
+                    {
+                        text: "拥抱邪道，彻底堕落",
+                        nextStory: "embrace_evil",
+                        effects: { power: 600 },
+                        riskLevel: "high"
+                    },
+                    {
+                        text: "努力保持本心",
+                        nextStory: "resist_corruption",
+                        effects: { wisdom: 2, age: 2 }
+                    }
+                ]
+            },
+            
+            "evil_corruption_mild": {
+                text: "您的实力提升了，但心性受到了轻微侵蚀。您开始对生命变得漠不关心...",
+                choices: [
+                    {
+                        text: "继续修炼邪功",
+                        nextStory: "continue_evil_path",
+                        effects: { power: 300 },
+                        riskLevel: "medium"
+                    },
+                    {
+                        text: "停止修炼，稳定心境",
+                        nextStory: "stabilize_mind",
+                        effects: { age: 5 }
+                    }
+                ]
+            },
+            
+            "evil_corruption_heavy": {
+                text: "邪功的侵蚀比预想的严重！您的心智受到重创，理智时常不清...",
+                choices: [
+                    {
+                        text: "拼死抵抗邪功侵蚀",
+                        nextStory: "fight_corruption",
+                        effects: { damage: 30 },
+                        riskLevel: "extreme"
+                    },
+                    {
+                        text: "寻求谷中长老帮助",
+                        nextStory: "seek_elder_help",
+                        effects: { age: 3 }
+                    }
+                ]
+            },
+            
+            "evil_cultivation_death": {
+                text: "邪功反噬导致您走火入魔而死...",
+                isEnding: true,
+                endingType: "death"
+            },
+            
+            "demon_lord_path": {
+                text: "您在邪道上越走越远，最终成为了一方魔头。虽然力量强大，但也失去了人性...",
+                isEnding: true,
+                endingType: "evil"
+            },
+            
+            "evil_madness": {
+                text: "邪功的侵蚀让您陷入疯狂，理智完全失控...",
+                isEnding: true,
+                endingType: "madness"
+            },
+            
+            "evil_self_destruction": {
+                text: "心魔入侵导致您自我毁灭...",
+                isEnding: true,
+                endingType: "death"
+            },
+            
+            "blood_pill_success": {
+                text: "血煞丹的力量完美融入您的体内，修为大幅提升！",
+                choices: [
+                    {
+                        text: "继续深入魔窟",
+                        nextStory: "deep_cave_entry",
+                        effects: { power: 400 }
+                    }
+                ]
+            },
+            
+            "blood_pill_partial": {
+                text: "血煞丹的效果不错，但也对身体造成了一定负担...",
+                choices: [
+                    {
+                        text: "继续前进",
+                        nextStory: "deep_cave_entry",
+                        effects: { power: 200 }
+                    },
+                    {
+                        text: "先调理身体",
+                        nextStory: "heal_in_cave",
+                        effects: { age: 2 }
+                    }
+                ]
+            },
+            
+            "blood_pill_corruption": {
+                text: "血煞丹的邪恶力量腐蚀了您的心智...",
+                isEnding: true,
+                endingType: "corruption"
+            },
+            
+            "demon_lord_perfect_victory": {
+                text: "奇迹般地，您完美击败了邪修头领和魔物！不仅获得了巨大的修为提升，还发现了传说中的魔王遗宝！",
+                choices: [
+                    {
+                        text: "获取魔王遗宝",
+                        nextStory: "obtain_demon_treasure",
+                        effects: { power: 1000 }
+                    }
+                ]
+            },
+            
+            "demon_lord_pyrrhic_victory": {
+                text: "您以惨胜的方式击败了头领，虽然获胜但付出了沉重代价...",
+                choices: [
+                    {
+                        text: "立即离开魔窟",
+                        nextStory: "heroic_return",
+                        effects: { power: 400 }
+                    },
+                    {
+                        text: "搜寻宝物",
+                        nextStory: "demon_treasury",
+                        effects: { power: 300, age: 2 }
+                    }
+                ]
+            },
+            
+            "demon_lord_escape": {
+                text: "您勉强从头领手中逃脱，虽然任务失败但保住了性命...",
+                choices: [
+                    {
+                        text: "返回宗门汇报",
+                        nextStory: "report_to_sect",
+                        effects: { age: 2 }
+                    },
+                    {
+                        text: "疗伤后再次挑战",
+                        nextStory: "prepare_revenge",
+                        effects: { age: 10 }
+                    }
+                ]
+            },
+            
+            "demon_lord_death": {
+                text: "您败给了强大的邪修头领，英勇战死...",
+                isEnding: true,
+                endingType: "death"
+            },
+            
+            "golden_core_partial": {
+                text: "结丹半成，虽然实力大增但境界不稳，需要时间巩固...",
+                choices: [
+                    {
+                        text: "专心巩固金丹",
+                        nextStory: "consolidate_golden_core",
+                        effects: { power: 1000, age: 8 }
+                    },
+                    {
+                        text: "继续冒险修炼",
+                        nextStory: "risky_cultivation",
+                        effects: { power: 800, age: 3 },
+                        riskLevel: "high"
+                    }
+                ]
+            },
+            
+            "golden_core_failure": {
+                text: "结丹失败，不仅没有突破还受了重伤...",
+                choices: [
+                    {
+                        text: "专心疗伤",
+                        nextStory: "emergency_healing",
+                        effects: { age: 10 }
+                    },
+                    {
+                        text: "寻找其他突破方法",
+                        nextStory: "seek_core_opportunity",
+                        effects: { age: 15 }
+                    }
+                ]
+            },
+            
+            "golden_core_death": {
+                text: "结丹时遭遇天劫失败，修仙之路就此终结...",
+                isEnding: true,
+                endingType: "death"
+            },
+            
+            "ruins_moderate_gain": {
+                text: "您在遗迹中获得了不错的收获，实力有所提升...",
+                choices: [
+                    {
+                        text: "继续探索遗迹",
+                        nextStory: "ancient_ruins_solo",
+                        effects: { power: 2000, age: 5 }
+                    },
+                    {
+                        text: "满足现状离开",
+                        nextStory: "digest_gains",
+                        effects: { power: 1000, age: 3 }
+                    }
+                ]
+            },
+            
+            "ruins_narrow_escape": {
+                text: "您在遗迹中遭遇危险，虽然有所收获但也受了重伤...",
+                choices: [
+                    {
+                        text: "立即离开遗迹",
+                        nextStory: "emergency_healing",
+                        effects: { age: 8 }
+                    },
+                    {
+                        text: "冒险继续探索",
+                        nextStory: "ancient_ruins_solo",
+                        effects: { power: 500, age: 2 },
+                        riskLevel: "extreme"
+                    }
+                ]
+            },
+            
+            "ruins_death": {
+                text: "您在远古遗迹中遭遇不测，葬身于古老的机关陷阱中...",
+                isEnding: true,
+                endingType: "death"
+            },
+            
+            "nascent_soul_partial": {
+                text: "元婴半成，虽然实力大增但境界不稳...",
+                choices: [
+                    {
+                        text: "专心稳固元婴",
+                        nextStory: "consolidate_gains",
+                        effects: { power: 4000, age: 15 }
+                    },
+                    {
+                        text: "继续冲击更高境界",
+                        nextStory: "pursue_higher_realm",
+                        effects: { power: 6000, age: 30 }
+                    }
+                ]
+            },
+            
+            "nascent_soul_failure": {
+                text: "元婴凝聚失败，修为受损严重...",
+                choices: [
+                    {
+                        text: "疗伤恢复",
+                        nextStory: "emergency_healing",
+                        effects: { age: 20 }
+                    },
+                    {
+                        text: "重新尝试",
+                        nextStory: "attempt_nascent_soul",
+                        effects: { power: 1000, age: 10 },
+                        riskLevel: "high"
+                    }
+                ]
+            },
+            
+            "nascent_soul_death": {
+                text: "心魔入侵导致元婴破散，修仙之路就此终结...",
+                isEnding: true,
+                endingType: "death"
+            },
+            
+            "tribulation_success": {
+                text: "您成功渡过天劫，虽然过程艰险但最终突破化神期...",
+                choices: [
+                    {
+                        text: "稳固化神境界",
+                        nextStory: "consolidate_gains",
+                        effects: { power: 10000, age: 20 }
+                    },
+                    {
+                        text: "寻找飞升机缘",
+                        nextStory: "seek_ascension",
+                        effects: { power: 15000, age: 50 }
+                    }
+                ]
+            },
+            
+            "tribulation_partial": {
+                text: "您勉强渡过天劫，虽然突破了但也付出了代价...",
+                choices: [
+                    {
+                        text: "专心疗伤巩固",
+                        nextStory: "consolidate_gains",
+                        effects: { power: 5000, age: 30 }
+                    },
+                    {
+                        text: "继续修炼",
+                        nextStory: "pursue_higher_realm",
+                        effects: { power: 8000, age: 20 }
+                    }
+                ]
+            },
+            
+            "tribulation_death": {
+                text: "天劫太过强烈，您最终渡劫失败身死道消...",
+                isEnding: true,
+                endingType: "death"
+            },
+            
+            "outer_cave_retreat": {
+                text: "您明智地选择了撤退，保存实力以待良机...",
+                choices: [
+                    {
+                        text: "重新制定计划",
+                        nextStory: "demon_cave_alternate_entry",
+                        effects: { age: 2 }
+                    }
+                ]
+            },
+            
+            "outer_cave_death": {
+                text: "您被邪修围攻致死，任务失败...",
+                isEnding: true,
+                endingType: "death"
+            },
+            
+            "ritual_hard_victory": {
+                text: "经过艰苦战斗，您击败了血修但也受了不轻的伤...",
+                choices: [
+                    {
+                        text: "继续深入",
+                        nextStory: "deep_cave_entry",
+                        effects: { power: 150 }
+                    },
+                    {
+                        text: "先疗伤",
+                        nextStory: "heal_in_cave",
+                        effects: { age: 3 }
+                    }
+                ]
+            },
+            
+            "ritual_partial_success": {
+                text: "您勉强打败了部分血修，但伤势严重...",
+                choices: [
+                    {
+                        text: "立即撤退",
+                        nextStory: "tactical_retreat",
+                        effects: { age: 2 }
+                    },
+                    {
+                        text: "拼死一战",
+                        nextStory: "stop_ritual",
+                        effects: { power: 100 },
+                        riskLevel: "extreme"
+                    }
+                ]
+            },
+            
+            "ritual_death": {
+                text: "您在血祭仪式的围攻中不幸战死...",
+                isEnding: true,
+                endingType: "death"
             }
         };
     }
