@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>修仙之路 - 文字修仙游戏</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- 游戏标题 -->
+        <header class="game-header">
+            <h1>修仙之路</h1>
+            <div class="subtitle">一念成仙，一念成魔</div>
+        </header>
+
+        <!-- 玩家状态面板 -->
+        <div class="status-panel">
+            <div class="player-info">
+                <div class="stat">
+                    <span class="stat-label">姓名：</span>
+                    <span id="player-name">林逸尘</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">境界：</span>
+                    <span id="player-realm">凡人</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">灵力：</span>
+                    <span id="player-power">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">寿命：</span>
+                    <span id="player-lifespan">80年</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">年龄：</span>
+                    <span id="player-age">16岁</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">灵根：</span>
+                    <span id="player-spiritual-root">未觉醒</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主要游戏区域 -->
+        <div class="game-main">
+            <!-- 故事文本显示区 -->
+            <div class="story-area">
+                <div id="story-text" class="story-text">
+                    点击开始您的修仙之路...
+                </div>
+            </div>
+
+            <!-- 选择按钮区域 -->
+            <div class="choices-area" id="choices-area">
+                <button class="choice-btn start-btn" onclick="gameEngine.startGame()">
+                    开始修仙之路
+                </button>
+            </div>
+
+            <!-- 继续按钮 -->
+            <div class="continue-area" id="continue-area" style="display: none;">
+                <button class="continue-btn" onclick="gameEngine.continueStory()">
+                    点击继续...
+                </button>
+            </div>
+        </div>
+
+        <!-- 游戏结束界面 -->
+        <div class="game-over" id="game-over" style="display: none;">
+            <h2>游戏结束</h2>
+            <div id="ending-text"></div>
+            <button class="restart-btn" onclick="gameEngine.restartGame()">
+                重新开始
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript文件 -->
+    <script src="js/player.js"></script>
+    <script src="js/story.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
