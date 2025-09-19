@@ -202,4 +202,36 @@ class Player {
         
         return description;
     }
+    
+    // 计算玩家综合实力
+    calculatePlayerStrength() {
+        const basePower = this.power;
+        const realmIndex = this.realms.findIndex(r => r.name === this.realm);
+        const realmBonus = realmIndex * 100;
+        const rootMultiplier = this.currentSpiritualRoot ? this.currentSpiritualRoot.multiplier : 1;
+        
+        return Math.floor((basePower + realmBonus) * rootMultiplier);
+    }
+    
+    // 获取当前境界索引
+    getCurrentRealmIndex() {
+        return this.realms.findIndex(r => r.name === this.realm);
+    }
+    
+    // 获取实力等级描述
+    getStrengthLevel() {
+        const strength = this.calculatePlayerStrength();
+        
+        if (strength < 500) {
+            return { level: "新手", description: "初入修仙", color: "#90EE90" };
+        } else if (strength < 2000) {
+            return { level: "入门", description: "略有小成", color: "#87CEEB" };
+        } else if (strength < 8000) {
+            return { level: "进阶", description: "渐入佳境", color: "#DDA0DD" };
+        } else if (strength < 25000) {
+            return { level: "高手", description: "实力不俗", color: "#F0E68C" };
+        } else {
+            return { level: "大师", description: "修为高深", color: "#FFD700" };
+        }
+    }
 }

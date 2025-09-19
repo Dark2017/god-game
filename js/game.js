@@ -156,12 +156,26 @@ class GameEngine {
     // 处理随机事件
     handleRandomEvent() {
         const outcomes = this.currentStoryNode.outcomes;
+        
+        // 检查是否需要动态调整概率
+        let adjustedOutcomes = outcomes;
+        if (this.currentStoryNode.dynamicDifficulty) {
+            adjustedOutcomes = this.calculateDynamicProbabilities(outcomes);
+        }
+        
         const random = Math.random();
         let cumulativeProbability = 0;
         
-        for (const outcome of outcomes) {
+        for (const outcome of adjustedOutcomes) {
             cumulativeProbability += outcome.probability;
             if (random <= cumulativeProbability) {
+                // 显示调整后的概率信息（调试用）
+                if (this.currentStoryNode.dynamicDifficulty) {
+                    const strength = this.player.calculatePlayerStrength();
+                    const strengthLevel = this.player.getStrengthLevel();
+                    console.log(`玩家实力: ${strength} (${strengthLevel.level}) - 调整后死亡概率: ${Math.round(outcome.adjustedDeathRate * 100)}%`);
+                }
+                
                 // 执行效果
                 this.applyEffects(outcome.effects);
                 
@@ -175,6 +189,101 @@ class GameEngine {
                 break;
             }
         }
+    }
+    
+    // 计算动态概率
+    calculateDynamicProbabilities(outcomes) {
+        const playerStrength = this.player.calculatePlayerStrength();
+        const strengthLevel = this.player.getStrengthLevel();
+        
+        // 获取基础死亡率（从outcomes中推算）
+        const deathOutcomes = outcomes.filter(o => o.effects && o.effects.death);
+        let baseDeathRate = 0;
+        deathOutcomes.forEach(outcome => {
+            baseDeathRate += outcome.probability;
+        });
+        
+        // 根据玩家实力调整死亡率
+        let adjustedDeathRate = this.calculateCombatProbability(baseDeathRate, playerStrength);
+        
+        // 重新分配概率
+        const adjustedOutcomes = [...outcomes];
+        const deathRateChange = adjustedDeathRate - baseDeathRate;
+        
+        // 调整死亡结果的概率
+        let deathProbabilityPool = adjustedDeathRate;
+        const deathOutcomeCount = deathOutcomes.length;
+        
+        adjustedOutcomes.forEach((outcome, index) => {
+            if (outcome.effects && outcome.effects.death) {
+                // 平均分配死亡概率
+                outcome.probability = deathProbabilityPool / deathOutcomeCount;
+                outcome.adjustedDeathRate = adjustedDeathRate; // 保存调整后的死亡率用于显示
+            } else {
+                // 非死亡结果按比例调整
+                const remainingProbability = 1 - adjustedDeathRate;
+                const originalNonDeathTotal = outcomes
+                    .filter(o => !o.effects || !o.effects.death)
+                    .reduce((sum, o) => sum + o.probability, 0);
+                
+                if (originalNonDeathTotal > 0) {
+                    outcome.probability = (outcome.probability / originalNonDeathTotal) * remainingProbability;
+                }
+            }
+        });
+        
+        // 确保概率总和为1
+        const totalProbability = adjustedOutcomes.reduce((sum, o) => sum + o.probability, 0);
+        if (totalProbability !== 1) {
+            adjustedOutcomes.forEach(outcome => {
+                outcome.probability = outcome.probability / totalProbability;
+            });
+        }
+        
+        return adjustedOutcomes;
+    }
+    
+    // 计算战斗概率
+    calculateCombatProbability(baseDeathRate, playerStrength) {
+        // 根据魔窟层级和玩家实力调整死亡率
+        const storyId = this.storyData.currentStoryId;
+        let difficultyMultiplier = 1.0;
+        
+        // 判断魔窟层级
+        if (storyId.includes('outer_cave') || storyId.includes('demon_cave_frontal') || storyId.includes('demon_cave_stealth')) {
+            // 外层魔窟
+            if (playerStrength < 1000) {
+                difficultyMultiplier = 1.5; // 死亡率+50%
+            } else if (playerStrength < 3000) {
+                difficultyMultiplier = 1.2; // 死亡率+20%
+            } else {
+                difficultyMultiplier = 0.8; // 死亡率-20%
+            }
+        } else if (storyId.includes('middle_cave') || storyId.includes('ritual') || storyId.includes('stop_ritual')) {
+            // 中层魔窟
+            if (playerStrength < 3000) {
+                difficultyMultiplier = 1.6; // 死亡率+60%
+            } else if (playerStrength < 8000) {
+                difficultyMultiplier = 1.3; // 死亡率+30%
+            } else {
+                difficultyMultiplier = 0.9; // 死亡率-10%
+            }
+        } else if (storyId.includes('deep_cave') || storyId.includes('demon_lord') || storyId.includes('challenge')) {
+            // 深层魔窟
+            if (playerStrength < 8000) {
+                difficultyMultiplier = 1.8; // 死亡率+80%
+            } else if (playerStrength < 20000) {
+                difficultyMultiplier = 1.4; // 死亡率+40%
+            } else {
+                difficultyMultiplier = 1.0; // 保持原有难度
+            }
+        }
+        
+        // 计算调整后的死亡率
+        let adjustedDeathRate = baseDeathRate * difficultyMultiplier;
+        
+        // 确保死亡率在合理范围内 (5%-80%)
+        return Math.min(Math.max(adjustedDeathRate, 0.05), 0.80);
     }
     
     // 显示选择或继续按钮
@@ -201,23 +310,48 @@ class GameEngine {
         const choicesArea = document.getElementById('choices-area');
         choicesArea.innerHTML = '';
         
+        // 检查是否需要显示实力信息
+        const needStrengthInfo = this.currentStoryNode.choices.some(choice => 
+            choice.riskLevel === 'extreme' || choice.riskLevel === 'high'
+        );
+        
+        // 如果有高风险选择，显示当前实力等级
+        if (needStrengthInfo) {
+            const strengthLevel = this.player.getStrengthLevel();
+            const strengthInfo = document.createElement('div');
+            strengthInfo.className = 'strength-info';
+            strengthInfo.innerHTML = `
+                <span style="color: ${strengthLevel.color}; font-weight: bold;">
+                    当前实力等级: ${strengthLevel.level} (${strengthLevel.description})
+                </span>
+                <br>
+                <span style="color: #c0c0c0; font-size: 0.9em;">
+                    综合战力: ${this.player.calculatePlayerStrength()}
+                </span>
+            `;
+            choicesArea.appendChild(strengthInfo);
+        }
+        
         this.currentStoryNode.choices.forEach((choice, index) => {
             const button = document.createElement('button');
             button.className = 'choice-btn';
             button.textContent = choice.text;
             
-            // 根据风险等级添加样式
+            // 根据风险等级添加样式和提示
             if (choice.riskLevel) {
                 switch (choice.riskLevel) {
                     case 'high':
                         button.style.borderColor = '#ff6b35';
+                        button.title = '高风险选择 - 请根据实力谨慎考虑';
                         break;
                     case 'extreme':
                         button.style.borderColor = '#ff0000';
                         button.style.boxShadow = '0 0 10px rgba(255, 0, 0, 0.3)';
+                        button.title = '极高风险选择 - 死亡概率很高！';
                         break;
                     case 'medium':
                         button.style.borderColor = '#ffa500';
+                        button.title = '中等风险选择 - 有一定危险性';
                         break;
                 }
             }
@@ -245,6 +379,14 @@ class GameEngine {
             return;
         }
         
+        // 立即隐藏所有选择按钮，防止重复点击
+        const choicesArea = document.getElementById('choices-area');
+        choicesArea.style.display = 'none';
+        
+        // 显示选择结果
+        const storyTextElement = document.getElementById('story-text');
+        storyTextElement.innerHTML += `<br><br><span style="color: #90EE90; font-weight: bold;">您选择了: ${choice.text}</span>`;
+        
         // 应用效果
         this.applyEffects(choice.effects);
         
@@ -254,11 +396,10 @@ class GameEngine {
                 setTimeout(() => {
                     this.storyData.setCurrentStoryId(choice.nextStory);
                     this.loadCurrentStory();
-                }, 500);
+                }, 1000);
             } else {
                 console.error("目标故事节点不存在:", choice.nextStory);
                 // 显示错误信息给用户
-                const storyTextElement = document.getElementById('story-text');
                 storyTextElement.innerHTML += `<br><br><span style="color: #ff6b35;">抱歉，故事分支出现问题。请重新开始游戏。</span>`;
             }
         }

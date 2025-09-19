@@ -5,6 +5,21 @@ class StoryData {
         this.storyNodes = this.initializeStory();
     }
     
+    // 设置当前故事ID
+    setCurrentStoryId(storyId) {
+        this.currentStoryId = storyId;
+    }
+    
+    // 获取当前故事节点
+    getCurrentStory() {
+        return this.storyNodes[this.currentStoryId];
+    }
+    
+    // 检查故事节点是否存在
+    storyExists(storyId) {
+        return this.storyNodes.hasOwnProperty(storyId);
+    }
+    
     initializeStory() {
         return {
             "start": {
@@ -564,6 +579,30 @@ class StoryData {
                 ]
             },
             
+            "read_jade_slip": {
+                text: "您仔细查看玉简上的文字，原来这是一本基础的修仙功法——《基础吐纳术》。功法虽然简单，但对初学者来说极为珍贵...",
+                autoAction: () => {
+                    return gameEngine.player.awakeSpiritualRoot();
+                },
+                choices: [
+                    {
+                        text: "立即开始修炼",
+                        nextStory: "immediate_cultivation",
+                        effects: { power: 100 }
+                    },
+                    {
+                        text: "先仔细研读功法",
+                        nextStory: "study_technique",
+                        effects: { wisdom: 1, age: 1 }
+                    },
+                    {
+                        text: "带回家慢慢研究",
+                        nextStory: "take_home_study",
+                        effects: { age: 1 }
+                    }
+                ]
+            },
+            
             "check_danger": {
                 text: "您谨慎地检查四周，发现洞穴深处还有一具枯骨，骨骸旁放着一个储物袋...",
                 choices: [
@@ -798,6 +837,7 @@ class StoryData {
             "demon_cave_frontal_assault": {
                 text: "您选择正面突破！刚进入魔窟就遭遇了外围的邪修守卫，一场恶战在所难免...",
                 randomEvent: true,
+                dynamicDifficulty: true,
                 outcomes: [
                     {
                         probability: 0.3,
@@ -929,6 +969,7 @@ class StoryData {
             "stop_ritual": {
                 text: "您冲入仪式现场，与多名血修激战！仪式被打断，但您也陷入了包围...",
                 randomEvent: true,
+                dynamicDifficulty: true,
                 outcomes: [
                     {
                         probability: 0.15,
@@ -1023,6 +1064,7 @@ class StoryData {
             "challenge_demon_lord": {
                 text: "您闯入邪修头领的巢穴！这是一个金丹期的魔修，身边还有远古魔物护卫。这将是您面临的最危险战斗！",
                 randomEvent: true,
+                dynamicDifficulty: true,
                 outcomes: [
                     {
                         probability: 0.05,
@@ -1587,6 +1629,344 @@ class StoryData {
                         text: "还是从正门进入",
                         nextStory: "main_entrance",
                         effects: { age: 1 }
+                    }
+                ]
+            },
+            
+            "secret_entrance": {
+                text: "您从隐秘通道潜入洞穴，这条通道似乎是天然形成的，墙壁上长满了发光的苔藓。通过这条路径，您成功避开了正门的危险，直接进入了洞穴深处...",
+                choices: [
+                    {
+                        text: "仔细观察发光苔藓",
+                        nextStory: "study_glowing_moss",
+                        effects: { wisdom: 1, age: 1 }
+                    },
+                    {
+                        text: "继续深入洞穴核心",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 80 }
+                    },
+                    {
+                        text: "谨慎探索周围",
+                        nextStory: "cautious_exploration",
+                        effects: { wisdom: 1, power: 20, age: 1 }
+                    }
+                ]
+            },
+            
+            "main_entrance": {
+                text: "您决定从正门进入洞穴，虽然看起来更加直接，但也可能面临更多的未知风险...",
+                choices: [
+                    {
+                        text: "勇敢地直接进入",
+                        nextStory: "cave_explore",
+                        effects: { power: 50, courage: 1 }
+                    },
+                    {
+                        text: "先在门口观察一番",
+                        nextStory: "cave_observe",
+                        effects: { wisdom: 1 }
+                    }
+                ]
+            },
+            
+            "study_glowing_moss": {
+                text: "您仔细观察这些发光的苔藓，发现它们似乎蕴含着微弱的灵力。这些苔藓可能对修炼有所帮助...",
+                choices: [
+                    {
+                        text: "采集一些苔藓",
+                        nextStory: "collect_moss",
+                        effects: { power: 60, age: 1 }
+                    },
+                    {
+                        text: "在此处修炼片刻",
+                        nextStory: "moss_cultivation",
+                        effects: { power: 100, age: 2 }
+                    },
+                    {
+                        text: "继续前进，不要耽搁",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 40 }
+                    }
+                ]
+            },
+            
+            "cave_core_entry": {
+                text: "您进入了洞穴的核心区域，这里的灵力浓度明显更高。在前方，您看到了那块散发灵光的玉简...",
+                choices: [
+                    {
+                        text: "立即上前查看玉简",
+                        nextStory: "read_jade_slip",
+                        effects: { power: 50 }
+                    },
+                    {
+                        text: "先检查周围是否安全",
+                        nextStory: "check_danger",
+                        effects: { wisdom: 1 }
+                    }
+                ]
+            },
+            
+            "cautious_exploration": {
+                text: "您谨慎地探索着隐秘通道的每一个角落，在一处岩壁上发现了古老的刻痕，似乎记录着某种信息...",
+                choices: [
+                    {
+                        text: "仔细研读岩壁刻痕",
+                        nextStory: "study_ancient_markings",
+                        effects: { wisdom: 2, age: 2 }
+                    },
+                    {
+                        text: "先标记位置，稍后再研究",
+                        nextStory: "mark_location",
+                        effects: { wisdom: 1, age: 1 }
+                    },
+                    {
+                        text: "忽略刻痕，直接前往核心",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 30 }
+                    }
+                ]
+            },
+            
+            "collect_moss": {
+                text: "您小心地采集了一些发光苔藓，它们在您手中依然散发着微弱的光芒。这些苔藓或许可以制作成辅助修炼的药剂...",
+                choices: [
+                    {
+                        text: "立即服用苔藓",
+                        nextStory: "consume_moss",
+                        effects: { power: 80 },
+                        riskLevel: "medium"
+                    },
+                    {
+                        text: "保存起来以备后用",
+                        nextStory: "save_moss",
+                        effects: { age: 1 }
+                    },
+                    {
+                        text: "继续探索洞穴",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 40 }
+                    }
+                ]
+            },
+            
+            "moss_cultivation": {
+                text: "您在苔藓丛中静坐修炼，微弱的灵力缓缓流入体内。虽然效果不如直接的功法修炼，但也让您感到了明显的提升...",
+                choices: [
+                    {
+                        text: "继续深度修炼",
+                        nextStory: "deep_moss_cultivation",
+                        effects: { power: 150, age: 5 }
+                    },
+                    {
+                        text: "适可而止，继续探索",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 60 }
+                    }
+                ]
+            },
+            
+            "study_ancient_markings": {
+                text: "经过仔细研读，您发现这些刻痕记录的是一套古老的修炼心法要诀。虽然不完整，但对您的修炼颇有启发...",
+                autoAction: () => {
+                    return "您领悟了古代修炼心法的部分精髓！";
+                },
+                choices: [
+                    {
+                        text: "尝试按照心法修炼",
+                        nextStory: "ancient_method_cultivation",
+                        effects: { power: 200, wisdom: 1, age: 3 }
+                    },
+                    {
+                        text: "记下心法，继续探索",
+                        nextStory: "memorize_and_continue",
+                        effects: { wisdom: 2, power: 50, age: 1 }
+                    }
+                ]
+            },
+            
+            "mark_location": {
+                text: "您明智地标记了刻痕的位置，以便日后再来深入研究。有时候谨慎一些能避免错失重要信息...",
+                choices: [
+                    {
+                        text: "继续前往洞穴核心",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 40 }
+                    },
+                    {
+                        text: "在附近再仔细搜索",
+                        nextStory: "thorough_search",
+                        effects: { age: 2 }
+                    }
+                ]
+            },
+            
+            "consume_moss": {
+                text: "您决定冒险直接服用发光苔藓...",
+                randomEvent: true,
+                outcomes: [
+                    {
+                        probability: 0.4,
+                        result: "moss_beneficial",
+                        effects: { power: 120 }
+                    },
+                    {
+                        probability: 0.4,
+                        result: "moss_mild_effect",
+                        effects: { power: 60, damage: 10 }
+                    },
+                    {
+                        probability: 0.2,
+                        result: "moss_adverse_reaction",
+                        effects: { damage: 30 }
+                    }
+                ]
+            },
+            
+            "save_moss": {
+                text: "您谨慎地将苔藓保存在身上，这个明智的决定让您在后续的探索中有了额外的保障...",
+                choices: [
+                    {
+                        text: "继续探索洞穴",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 40 }
+                    }
+                ]
+            },
+            
+            "deep_moss_cultivation": {
+                text: "长时间的苔藓修炼让您对自然灵力有了更深的理解，修炼境界有了明显提升，但也消耗了不少时间...",
+                choices: [
+                    {
+                        text: "前往洞穴核心寻找更多机缘",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 100 }
+                    },
+                    {
+                        text: "离开洞穴，寻找宗门",
+                        nextStory: "seek_sect",
+                        effects: { age: 3 }
+                    }
+                ]
+            },
+            
+            "ancient_method_cultivation": {
+                text: "按照古代心法修炼，您的实力获得了显著提升，但古法博大精深，仍需更多时间领悟...",
+                choices: [
+                    {
+                        text: "继续深入洞穴寻找完整心法",
+                        nextStory: "seek_complete_method",
+                        effects: { power: 100, age: 2 }
+                    },
+                    {
+                        text: "满足于当前收获",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 50 }
+                    }
+                ]
+            },
+            
+            "memorize_and_continue": {
+                text: "您将心法要诀深深印在脑海中，这些知识将在未来的修炼中发挥重要作用...",
+                choices: [
+                    {
+                        text: "前往洞穴核心",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 60 }
+                    }
+                ]
+            },
+            
+            "thorough_search": {
+                text: "经过仔细搜索，您在附近发现了一些零散的灵石和一个小型的储物袋...",
+                choices: [
+                    {
+                        text: "收集所有发现的物品",
+                        nextStory: "collect_findings",
+                        effects: { power: 80, age: 1 }
+                    },
+                    {
+                        text: "只取灵石，继续探索",
+                        nextStory: "take_spirit_stones",
+                        effects: { power: 40 }
+                    }
+                ]
+            },
+            
+            // 苔藓效果结果节点
+            "moss_beneficial": {
+                text: "苔藓的效果超出了您的预期！体内灵力大增，修炼天赋也得到了提升...",
+                choices: [
+                    {
+                        text: "继续探索，寻找更多机缘",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 60 }
+                    }
+                ]
+            },
+            
+            "moss_mild_effect": {
+                text: "苔藓有一定效果，但也带来了轻微的副作用。您感到有些头晕，但整体实力有所提升...",
+                choices: [
+                    {
+                        text: "休息片刻后继续",
+                        nextStory: "rest_and_continue",
+                        effects: { age: 1 }
+                    },
+                    {
+                        text: "忍受不适，继续探索",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 30 }
+                    }
+                ]
+            },
+            
+            "moss_adverse_reaction": {
+                text: "苔藓对您产生了不良反应！体内出现了排斥现象，您感到非常不适...",
+                choices: [
+                    {
+                        text: "立即停止探索，专心调理",
+                        nextStory: "emergency_recovery",
+                        effects: { age: 3 }
+                    },
+                    {
+                        text: "强忍不适，继续前进",
+                        nextStory: "cave_core_entry",
+                        effects: { damage: 10 }
+                    }
+                ]
+            },
+            
+            // 简化的后续节点
+            "seek_complete_method": {
+                text: "您在洞穴深处寻找完整的古代心法，最终找到了更多残篇...",
+                choices: [
+                    {
+                        text: "拼凑完整心法",
+                        nextStory: "complete_ancient_method",
+                        effects: { power: 300, wisdom: 3, age: 10 }
+                    }
+                ]
+            },
+            
+            "collect_findings": {
+                text: "您收集了所有发现的物品，这些意外收获为您的修炼之路提供了额外的资源...",
+                choices: [
+                    {
+                        text: "继续探索洞穴核心",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 40 }
+                    }
+                ]
+            },
+            
+            "take_spirit_stones": {
+                text: "您只取了灵石，这些纯净的灵力结晶对修炼很有帮助...",
+                choices: [
+                    {
+                        text: "前往洞穴核心",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 40 }
                     }
                 ]
             },
@@ -2866,22 +3246,2859 @@ class StoryData {
                         effects: { power: 200, age: 8 }
                     }
                 ]
+            },
+            
+            "immediate_cultivation": {
+                text: "您立即开始修炼《基础吐纳术》，按照玉简上的方法调息运气。几个小时后，您感到体内有一股暖流在缓缓流动...",
+                choices: [
+                    {
+                        text: "继续深入修炼",
+                        nextStory: "deep_cultivation",
+                        effects: { power: 150, age: 3 }
+                    },
+                    {
+                        text: "暂停修炼，仔细体验变化",
+                        nextStory: "experience_changes",
+                        effects: { wisdom: 1, age: 1 }
+                    },
+                    {
+                        text: "回村分享这个发现",
+                        nextStory: "share_discovery",
+                        effects: { age: 1 }
+                    }
+                ]
+            },
+            
+            "study_technique": {
+                text: "您仔细研读功法，发现这套吐纳术虽然基础，但蕴含着深奥的修炼原理。通过反复钻研，您对修炼有了更深的理解...",
+                choices: [
+                    {
+                        text: "开始正式修炼",
+                        nextStory: "informed_cultivation",
+                        effects: { power: 120, wisdom: 2, age: 2 }
+                    },
+                    {
+                        text: "寻找更高级的功法",
+                        nextStory: "seek_advanced_technique",
+                        effects: { age: 3 }
+                    }
+                ]
+            },
+            
+            "take_home_study": {
+                text: "您小心翼翼地将玉简带回家，准备慢慢研究。在熟悉的环境中，您更能专心致志地学习...",
+                choices: [
+                    {
+                        text: "在家中秘密修炼",
+                        nextStory: "secret_home_cultivation",
+                        effects: { power: 90, age: 2 }
+                    },
+                    {
+                        text: "告诉家人这个发现",
+                        nextStory: "tell_family",
+                        effects: { age: 1 }
+                    },
+                    {
+                        text: "寻找修炼伙伴",
+                        nextStory: "find_cultivation_partner",
+                        effects: { age: 2 }
+                    }
+                ]
+            },
+            
+            "experience_changes": {
+                text: "您仔细感受着体内的变化，发现这股暖流正在缓慢地改造着您的身体。您的感知力似乎变得更加敏锐...",
+                choices: [
+                    {
+                        text: "继续修炼，加快进度",
+                        nextStory: "accelerated_cultivation",
+                        effects: { power: 180, age: 2 },
+                        riskLevel: "medium"
+                    },
+                    {
+                        text: "保持现有节奏",
+                        nextStory: "steady_progress_cultivation",
+                        effects: { power: 120, age: 3 }
+                    }
+                ]
+            },
+            
+            "share_discovery": {
+                text: "您兴奋地回到村里，向村民们分享了这个惊人的发现。村长听后表情凝重，将您单独叫到一边...",
+                choices: [
+                    {
+                        text: "听取村长的建议",
+                        nextStory: "village_elder_advice",
+                        effects: { wisdom: 2, age: 1 }
+                    },
+                    {
+                        text: "坚持公开修炼方法",
+                        nextStory: "public_cultivation",
+                        effects: { age: 1 }
+                    }
+                ]
+            },
+            
+            "informed_cultivation": {
+                text: "有了理论基础的支撑，您的修炼进展神速。不仅灵力增长迅速，对修炼的理解也更加深刻...",
+                choices: [
+                    {
+                        text: "尝试自创修炼方法",
+                        nextStory: "create_cultivation_method",
+                        effects: { power: 200, wisdom: 3, age: 5 }
+                    },
+                    {
+                        text: "寻找更高级的功法",
+                        nextStory: "seek_advanced_technique",
+                        effects: { age: 3 }
+                    }
+                ]
+            },
+            
+            "seek_advanced_technique": {
+                text: "您意识到基础功法的局限性，开始四处寻找更高级的修炼方法...",
+                choices: [
+                    {
+                        text: "深入探索这个洞穴",
+                        nextStory: "deeper_cave_exploration",
+                        effects: { age: 2 }
+                    },
+                    {
+                        text: "前往附近的宗门",
+                        nextStory: "seek_sect",
+                        effects: { age: 5 }
+                    }
+                ]
+            },
+            
+            "study_array": {
+                text: "您仔细研究阵法的构造原理，发现这是一个非常精妙的守护阵法。通过观察符文的排列和能量流动，您对阵法有了初步的理解...",
+                autoAction: () => {
+                    return "您的阵法知识大增，对修仙世界的认识更加深刻！";
+                },
+                choices: [
+                    {
+                        text: "尝试学习更多阵法知识",
+                        nextStory: "learn_array_knowledge",
+                        effects: { wisdom: 3, age: 5 }
+                    },
+                    {
+                        text: "继续探索洞穴",
+                        nextStory: "seek_treasure",
+                        effects: { power: 80 }
+                    },
+                    {
+                        text: "改进这个阵法",
+                        nextStory: "improve_array",
+                        effects: { wisdom: 2, power: 50, age: 3 }
+                    }
+                ]
+            },
+            
+            "seek_treasure": {
+                text: "您在洞穴深处寻找宝物，最终发现了一个古老的储物箱...",
+                choices: [
+                    {
+                        text: "小心打开储物箱",
+                        nextStory: "open_storage_box",
+                        effects: { power: 100 }
+                    },
+                    {
+                        text: "检查是否有陷阱",
+                        nextStory: "check_for_traps",
+                        effects: { wisdom: 1, age: 1 }
+                    }
+                ]
+            },
+            
+            "learn_array_knowledge": {
+                text: "您花费大量时间研究阵法，虽然进展缓慢，但对修仙世界的奥秘有了更深的理解...",
+                choices: [
+                    {
+                        text: "成为阵法师",
+                        nextStory: "become_array_master",
+                        effects: { power: 300, age: 20 }
+                    },
+                    {
+                        text: "将阵法知识与修炼结合",
+                        nextStory: "combine_array_cultivation",
+                        effects: { power: 200, wisdom: 2, age: 10 }
+                    }
+                ]
+            },
+            
+            "improve_array": {
+                text: "您尝试改进洞穴的守护阵法，虽然有些困难，但成功让阵法威力增强了一些...",
+                choices: [
+                    {
+                        text: "继续改进",
+                        nextStory: "perfect_array",
+                        effects: { wisdom: 3, power: 100, age: 5 }
+                    },
+                    {
+                        text: "满足于现状",
+                        nextStory: "seek_treasure",
+                        effects: { power: 60 }
+                    }
+                ]
+            },
+            
+            "open_storage_box": {
+                text: "储物箱中有一些珍贵的丹药和灵石，还有一本阵法心得...",
+                choices: [
+                    {
+                        text: "服用丹药",
+                        nextStory: "consume_precious_pills",
+                        effects: { power: 200 }
+                    },
+                    {
+                        text: "研读阵法心得",
+                        nextStory: "study_array_notes",
+                        effects: { wisdom: 3, power: 50 }
+                    }
+                ]
+            },
+            
+            "check_for_traps": {
+                text: "您谨慎地检查储物箱，发现确实有一个小型的爆炸陷阱。成功拆除后安全打开了箱子...",
+                choices: [
+                    {
+                        text: "获取箱中宝物",
+                        nextStory: "safe_treasure_acquisition",
+                        effects: { power: 150, wisdom: 1 }
+                    }
+                ]
+            },
+            
+            // 简化的结局节点
+            "become_array_master": {
+                text: "您成为了一名阵法大师，在修仙界享有盛名。虽然战斗力不是最强，但阵法造诣无人能及...",
+                isEnding: true,
+                endingType: "specialist"
+            },
+            
+            "combine_array_cultivation": {
+                text: "您将阵法知识与修炼相结合，走出了一条独特的修仙之路...",
+                choices: [
+                    {
+                        text: "继续深造",
+                        nextStory: "advanced_array_cultivation",
+                        effects: { power: 400, age: 15 }
+                    }
+                ]
+            },
+            
+            "perfect_array": {
+                text: "您成功完善了守护阵法，这个洞穴现在成为了您的专属修炼圣地...",
+                choices: [
+                    {
+                        text: "在此修炼到大成",
+                        nextStory: "cave_master_ending",
+                        effects: { power: 500, age: 30 }
+                    }
+                ]
+            },
+            
+            "consume_precious_pills": {
+                text: "珍贵丹药的药力让您修为大增...",
+                choices: [
+                    {
+                        text: "继续修炼",
+                        nextStory: "enhanced_cultivation",
+                        effects: { power: 200, age: 5 }
+                    }
+                ]
+            },
+            
+            "study_array_notes": {
+                text: "阵法心得让您对修仙有了全新的认识...",
+                choices: [
+                    {
+                        text: "专精阵法一道",
+                        nextStory: "array_specialist_path",
+                        effects: { wisdom: 5, age: 10 }
+                    }
+                ]
+            },
+            
+            "safe_treasure_acquisition": {
+                text: "您安全地获得了所有宝物，谨慎让您避免了损失...",
+                choices: [
+                    {
+                        text: "离开洞穴",
+                        nextStory: "leave_cave_enriched",
+                        effects: { age: 1 }
+                    }
+                ]
+            },
+            
+            // 简化结局
+            "cave_master_ending": {
+                text: "您成为了这个洞穴的主人，在此修炼有成，度过了充实的修仙生涯...",
+                isEnding: true,
+                endingType: "hermit"
+            },
+            
+            "enhanced_cultivation": {
+                text: "在丹药的帮助下，您的修炼速度大增，最终达到了很高的境界...",
+                isEnding: true,
+                endingType: "good"
+            },
+            
+            "array_specialist_path": {
+                text: "您走上了阵法专家的道路，虽然与传统修仙不同，但也别有一番成就...",
+                isEnding: true,
+                endingType: "specialist"
+            },
+            
+            "leave_cave_enriched": {
+                text: "您带着丰厚的收获离开洞穴，为后续的修仙之路打下了坚实的基础...",
+                choices: [
+                    {
+                        text: "寻找修仙宗门",
+                        nextStory: "seek_sect",
+                        effects: { age: 3 }
+                    }
+                ]
+            },
+            
+            // 添加缺失的核心故事节点
+            "find_seal_method": {
+                text: "您仔细研究禁制的构造，终于找到了正确的破解方法。这些古老的符文记录着失传的阵法知识...",
+                choices: [
+                    {
+                        text: "按照方法破解禁制",
+                        nextStory: "safe_treasure_acquisition",
+                        effects: { power: 300, wisdom: 2 }
+                    },
+                    {
+                        text: "记录方法后离开",
+                        nextStory: "abandon_treasury",
+                        effects: { wisdom: 3, age: 1 }
+                    }
+                ]
+            },
+            
+            "abandon_treasury": {
+                text: "您决定放弃宝库，直接去对付邪修头领。有时候贪心会带来危险，专注目标更加明智...",
+                choices: [
+                    {
+                        text: "前往头领巢穴",
+                        nextStory: "challenge_demon_lord",
+                        effects: { power: 100, age: 1 }
+                    }
+                ]
+            },
+            
+            "accumulate_foundation": {
+                text: "您继续积累修炼底蕴，虽然进展缓慢，但根基更加扎实。十年后，您感到突破的时机已经成熟...",
+                choices: [
+                    {
+                        text: "尝试突破金丹",
+                        nextStory: "attempt_golden_core",
+                        effects: { power: 1000, age: 10 }
+                    },
+                    {
+                        text: "继续积累",
+                        nextStory: "further_consolidation",
+                        effects: { power: 500, age: 5 }
+                    }
+                ]
+            },
+            
+            "seek_core_opportunity": {
+                text: "您四处寻找结丹的机缘，最终在一处古战场发现了传说中的结丹灵草...",
+                choices: [
+                    {
+                        text: "获取灵草后尝试结丹",
+                        nextStory: "attempt_golden_core",
+                        effects: { power: 1500, age: 15 }
+                    },
+                    {
+                        text: "将灵草炼制成丹药",
+                        nextStory: "refine_spirit_pill",
+                        effects: { power: 800, age: 5 }
+                    }
+                ]
+            },
+            
+            "golden_core_celebration": {
+                text: "您成功结丹的消息传遍宗门，同门们纷纷前来祝贺。宗主亲自为您举办庆祝仪式...",
+                choices: [
+                    {
+                        text: "低调行事，专心修炼",
+                        nextStory: "consolidate_golden_core",
+                        effects: { power: 500, age: 5 }
+                    },
+                    {
+                        text: "享受荣誉，建立人脉",
+                        nextStory: "sect_networking",
+                        effects: { wisdom: 2, age: 2 }
+                    }
+                ]
+            },
+            
+            "mountain_training": {
+                text: "您下山历练，在险恶的修仙世界中磨练自己。这段经历让您对修炼有了更深的理解...",
+                choices: [
+                    {
+                        text: "挑战更强的对手",
+                        nextStory: "challenge_stronger_opponents",
+                        effects: { power: 800, age: 10 },
+                        riskLevel: "high"
+                    },
+                    {
+                        text: "游历各地，增长见识",
+                        nextStory: "world_travel",
+                        effects: { wisdom: 3, age: 15 }
+                    }
+                ]
+            },
+            
+            "ignore_phenomena": {
+                text: "您选择专心修炼，不问世事。虽然错过了一些机缘，但修为稳步提升...",
+                choices: [
+                    {
+                        text: "继续闭关修炼",
+                        nextStory: "deep_meditation",
+                        effects: { power: 3000, age: 20 }
+                    },
+                    {
+                        text: "出关了解情况",
+                        nextStory: "late_investigation",
+                        effects: { age: 5 }
+                    }
+                ]
+            },
+            
+            "ancient_ruins_team": {
+                text: "与同门一起探索遗迹，虽然收获需要分享，但安全性大大提高...",
+                randomEvent: true,
+                outcomes: [
+                    {
+                        probability: 0.6,
+                        result: "team_success",
+                        effects: { power: 2000 }
+                    },
+                    {
+                        probability: 0.3,
+                        result: "team_conflict",
+                        effects: { power: 1000, damage: 20 }
+                    },
+                    {
+                        probability: 0.1,
+                        result: "team_disaster",
+                        effects: { damage: 50 }
+                    }
+                ]
+            },
+            
+            "skip_ruins": {
+                text: "您选择放弃这次机缘，继续稳步修炼。有时候保守也是一种智慧...",
+                choices: [
+                    {
+                        text: "专心修炼宗门功法",
+                        nextStory: "sect_cultivation",
+                        effects: { power: 1000, age: 10 }
+                    },
+                    {
+                        text: "寻找其他机缘",
+                        nextStory: "seek_other_opportunities",
+                        effects: { age: 5 }
+                    }
+                ]
+            },
+            
+            "digest_gains": {
+                text: "您回到宗门慢慢消化在遗迹中的收获，这些珍贵的经历让您的修为稳步提升...",
+                choices: [
+                    {
+                        text: "尝试突破元婴",
+                        nextStory: "attempt_nascent_soul",
+                        effects: { power: 3000, age: 15 }
+                    },
+                    {
+                        text: "继续稳固境界",
+                        nextStory: "consolidate_gains",
+                        effects: { power: 1500, age: 10 }
+                    }
+                ]
+            },
+            
+            "establish_sect": {
+                text: "您建立了自己的宗门，收徒传道。虽然责任重大，但也获得了不同的人生体验...",
+                choices: [
+                    {
+                        text: "专注培养弟子",
+                        nextStory: "master_teacher",
+                        effects: { wisdom: 5, age: 50 }
+                    },
+                    {
+                        text: "继续个人修炼",
+                        nextStory: "sect_leader_cultivation",
+                        effects: { power: 2000, age: 30 }
+                    }
+                ]
+            },
+            
+            "seek_ascension": {
+                text: "您寻找飞升的机缘，经过百年努力，终于感应到了仙界的召唤...",
+                choices: [
+                    {
+                        text: "立即飞升",
+                        nextStory: "ascend_to_immortal_realm",
+                        effects: {}
+                    },
+                    {
+                        text: "继续准备",
+                        nextStory: "ascension_preparation",
+                        effects: { age: 50 }
+                    }
+                ]
+            },
+            
+            "delay_tribulation": {
+                text: "您推迟了渡劫，继续积累实力。这个明智的决定让您在后来的天劫中更有把握...",
+                choices: [
+                    {
+                        text: "继续修炼二十年",
+                        nextStory: "extended_cultivation",
+                        effects: { power: 5000, age: 20 }
+                    },
+                    {
+                        text: "现在渡劫",
+                        nextStory: "face_heavenly_tribulation",
+                        effects: { power: 2000 }
+                    }
+                ]
+            },
+            
+            "careful_cultivation": {
+                text: "您继续谨慎修炼，虽然进展缓慢但很安全。稳扎稳打的方法让您避免了很多危险...",
+                choices: [
+                    {
+                        text: "尝试突破",
+                        nextStory: "cautious_breakthrough",
+                        effects: { power: 200, age: 5 }
+                    },
+                    {
+                        text: "寻求指导",
+                        nextStory: "seek_guidance",
+                        effects: { age: 2 }
+                    }
+                ]
+            },
+            
+            "seek_guidance": {
+                text: "您寻求修炼指导，最终遇到了一位隐世高人，他为您指点迷津...",
+                choices: [
+                    {
+                        text: "按照指导修炼",
+                        nextStory: "guided_cultivation",
+                        effects: { power: 300, wisdom: 2, age: 5 }
+                    },
+                    {
+                        text: "拜师学艺",
+                        nextStory: "formal_apprenticeship",
+                        effects: { power: 500, age: 10 }
+                    }
+                ]
+            },
+            
+            "risky_cultivation": {
+                text: "您冒险继续修炼，虽然有风险但进展很快...",
+                randomEvent: true,
+                outcomes: [
+                    {
+                        probability: 0.4,
+                        result: "risky_success",
+                        effects: { power: 150 }
+                    },
+                    {
+                        probability: 0.4,
+                        result: "risky_setback",
+                        effects: { power: 80, damage: 30 }
+                    },
+                    {
+                        probability: 0.2,
+                        result: "risky_failure",
+                        effects: { damage: 60 }
+                    }
+                ]
+            },
+            
+            // 添加修炼相关的缺失节点
+            "hide_cultivation": {
+                text: "您决定隐瞒修仙的事情，继续在村里低调生活。村民们只当您是身体变好了...",
+                choices: [
+                    {
+                        text: "继续秘密修炼",
+                        nextStory: "secret_home_cultivation",
+                        effects: { power: 80, age: 5 }
+                    },
+                    {
+                        text: "寻找更隐蔽的修炼地点",
+                        nextStory: "seek_sect",
+                        effects: { age: 2 }
+                    }
+                ]
+            },
+            
+            "reveal_cultivation": {
+                text: "您向村民们透露了修仙的秘密，大家都感到震惊和羡慕。有些人甚至请求您教授修炼方法...",
+                choices: [
+                    {
+                        text: "教授村民基础修炼",
+                        nextStory: "public_cultivation",
+                        effects: { wisdom: 2, age: 3 }
+                    },
+                    {
+                        text: "婉拒，独自修炼",
+                        nextStory: "secret_home_cultivation",
+                        effects: { age: 1 }
+                    }
+                ]
+            },
+            
+            "return_cave_prepared": {
+                text: "准备充足后，您重新回到洞穴。这次您带来了各种物品，修炼效率大大提高...",
+                choices: [
+                    {
+                        text: "专心修炼",
+                        nextStory: "enhanced_cultivation",
+                        effects: { power: 200, age: 8 }
+                    },
+                    {
+                        text: "探索洞穴更深处",
+                        nextStory: "deeper_cave_exploration",
+                        effects: { power: 100, age: 3 }
+                    }
+                ]
+            },
+            
+            "rest_and_continue": {
+                text: "您休息片刻让身体恢复，然后继续探索。这个明智的决定避免了后续的麻烦...",
+                choices: [
+                    {
+                        text: "继续探索洞穴",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 50 }
+                    }
+                ]
+            },
+            
+            "emergency_recovery": {
+                text: "您立即停止探索，专心调理身体。几天后不适感消失，虽然耽误了时间但避免了更大危险...",
+                choices: [
+                    {
+                        text: "重新开始探索",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 30, age: 3 }
+                    },
+                    {
+                        text: "离开洞穴，寻求帮助",
+                        nextStory: "village_elder_help",
+                        effects: { age: 1 }
+                    }
+                ]
+            },
+            
+            "complete_ancient_method": {
+                text: "经过长时间的努力，您成功拼凑出了完整的古代心法。这套功法远比基础吐纳术高深...",
+                autoAction: () => {
+                    return "您获得了完整的《太古玄功》！";
+                },
+                choices: [
+                    {
+                        text: "立即修炼新功法",
+                        nextStory: "ancient_technique_study",
+                        effects: { power: 500, age: 5 }
+                    },
+                    {
+                        text: "先稳固基础再学习",
+                        nextStory: "careful_cultivation",
+                        effects: { power: 200, age: 3 }
+                    }
+                ]
+            },
+            
+            "elder_guidance": {
+                text: "在村长的陪同下，您重新进入洞穴。村长的经验帮助您避开了许多危险...",
+                choices: [
+                    {
+                        text: "在村长指导下修炼",
+                        nextStory: "guided_cultivation",
+                        effects: { power: 150, wisdom: 2, age: 5 }
+                    },
+                    {
+                        text: "独自探索更深处",
+                        nextStory: "determined_entry",
+                        effects: { power: 100, age: 2 }
+                    }
+                ]
+            },
+            
+            "elder_wait_outside": {
+                text: "村长在洞外等候，您独自进入洞穴。知道有人在外面等待，您感到更加安心...",
+                choices: [
+                    {
+                        text: "快速探索后返回",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 60, age: 1 }
+                    },
+                    {
+                        text: "深入探索",
+                        nextStory: "determined_entry",
+                        effects: { power: 80, age: 2 }
+                    }
+                ]
+            },
+            
+            "determined_entry": {
+                text: "您怀着坚定的决心进入洞穴，这次心境的变化让您更加专注，获得了更好的效果...",
+                choices: [
+                    {
+                        text: "直接前往核心区域",
+                        nextStory: "cave_core_entry",
+                        effects: { power: 100, courage: 1 }
+                    },
+                    {
+                        text: "仔细探索每个角落",
+                        nextStory: "thorough_search",
+                        effects: { power: 80, wisdom: 1, age: 2 }
+                    }
+                ]
+            },
+            
+            "prepare_entry": {
+                text: "您在洞口做了充分的准备，整理装备、调整心态。这些准备工作让您更有信心...",
+                choices: [
+                    {
+                        text: "小心进入洞穴",
+                        nextStory: "cautious_exploration",
+                        effects: { power: 70, wisdom: 1 }
+                    },
+                    {
+                        text: "大步走进洞穴",
+                        nextStory: "determined_entry",
+                        effects: { power: 90, courage: 1 }
+                    }
+                ]
+            },
+            
+            "take_pills": {
+                text: "您服用了储物袋中的丹药，温暖的药力在体内流淌，修为得到了显著提升...",
+                choices: [
+                    {
+                        text: "趁药力旺盛时修炼",
+                        nextStory: "medicated_cultivation",
+                        effects: { power: 200, age: 2 }
+                    },
+                    {
+                        text: "继续探索洞穴",
+                        nextStory: "blessed_exploration",
+                        effects: { power: 120 }
+                    }
+                ]
+            },
+            
+            "study_notes": {
+                text: "您仔细研读前辈的修炼心得，从中获得了许多宝贵的经验和启发...",
+                autoAction: () => {
+                    return "您的修炼经验大增，避免了许多弯路！";
+                },
+                choices: [
+                    {
+                        text: "按照心得指导修炼",
+                        nextStory: "guided_cultivation",
+                        effects: { power: 180, wisdom: 2, age: 3 }
+                    },
+                    {
+                        text: "融合心得创新修炼",
+                        nextStory: "innovative_cultivation",
+                        effects: { power: 150, wisdom: 3, age: 5 }
+                    }
+                ]
+            },
+            
+            "save_items": {
+                text: "您谨慎地保存了所有物品，这些宝贵的资源将在关键时刻发挥重要作用...",
+                choices: [
+                    {
+                        text: "继续探索洞穴",
+                        nextStory: "blessed_exploration",
+                        effects: { power: 80 }
+                    },
+                    {
+                        text: "带着物品离开",
+                        nextStory: "gather_resources_leave",
+                        effects: { power: 60, age: 1 }
+                    }
+                ]
+            },
+            
+            "visit_hermit": {
+                text: "您找到了隐居的老修士，他是一位练气大圆满的前辈。看到您的资质后，他同意指点您修炼...",
+                choices: [
+                    {
+                        text: "拜师学艺",
+                        nextStory: "formal_apprenticeship",
+                        effects: { power: 300, age: 15 }
+                    },
+                    {
+                        text: "请求指点后离开",
+                        nextStory: "guided_cultivation",
+                        effects: { power: 200, age: 5 }
+                    }
+                ]
+            },
+            
+            "seek_other_master": {
+                text: "您继续寻找其他师父，经过长时间的努力，终于在深山中遇到了一位散修高人...",
+                choices: [
+                    {
+                        text: "请求收为弟子",
+                        nextStory: "formal_apprenticeship",
+                        effects: { power: 250, age: 20 }
+                    },
+                    {
+                        text: "放弃寻师，自学成才",
+                        nextStory: "self_study",
+                        effects: { power: 150, age: 10 }
+                    }
+                ]
+            },
+            
+            "self_study": {
+                text: "您决定依靠自己的努力摸索修炼之路。虽然进展缓慢，但每一步都走得很扎实...",
+                choices: [
+                    {
+                        text: "专心独修",
+                        nextStory: "solo_cultivation_path",
+                        effects: { power: 200, age: 25 }
+                    },
+                    {
+                        text: "寻找修炼伙伴",
+                        nextStory: "find_cultivation_partner",
+                        effects: { age: 8 }
+                    }
+                ]
+            },
+            
+            "medicated_cultivation": {
+                text: "在丹药的辅助下，您的修炼效果大幅提升。虽然依赖外物，但进步确实很快...",
+                choices: [
+                    {
+                        text: "继续依靠丹药修炼",
+                        nextStory: "accelerated_cultivation",
+                        effects: { power: 300, age: 5 }
+                    },
+                    {
+                        text: "逐渐减少丹药依赖",
+                        nextStory: "steady_progress_cultivation",
+                        effects: { power: 200, age: 8 }
+                    }
+                ]
+            },
+            
+            "focus_healing": {
+                text: "您放弃修炼，专心疗伤。虽然耽误了进度，但身体完全康复，为以后的修炼打下了健康基础...",
+                choices: [
+                    {
+                        text: "重新开始修炼",
+                        nextStory: "careful_cultivation",
+                        effects: { power: 120, age: 4 }
+                    },
+                    {
+                        text: "寻找更好的修炼环境",
+                        nextStory: "seek_sect",
+                        effects: { age: 3 }
+                    }
+                ]
+            },
+            
+            "world_travel": {
+                text: "您游历天下，见识了修仙界的广博。在旅途中遇到了各种奇人异事，眼界大开...",
+                choices: [
+                    {
+                        text: "寻找仙缘奇遇",
+                        nextStory: "seek_immortal_fate",
+                        effects: { power: 400, age: 20 }
+                    },
+                    {
+                        text: "返回宗门继续修炼",
+                        nextStory: "sect_cultivation",
+                        effects: { power: 300, age: 15 }
+                    },
+                    {
+                        text: "定居某地潜心修炼",
+                        nextStory: "establish_cultivation_site",
+                        effects: { power: 250, age: 10 }
+                    }
+                ]
+            },
+            
+            "seek_immortal_fate": {
+                text: "您四处寻找仙家机缘，最终在一处古迹中发现了仙人遗留的传承...",
+                randomEvent: true,
+                outcomes: [
+                    {
+                        probability: 0.3,
+                        result: "immortal_inheritance",
+                        effects: { power: 2000 }
+                    },
+                    {
+                        probability: 0.4,
+                        result: "minor_blessing",
+                        effects: { power: 800 }
+                    },
+                    {
+                        probability: 0.2,
+                        result: "dangerous_trial",
+                        effects: { power: 400, damage: 40 }
+                    },
+                    {
+                        probability: 0.1,
+                        result: "cursed_fate",
+                        effects: { damage: 80 }
+                    }
+                ]
+            },
+            
+            "steady_progress": {
+                text: "您保持稳步的修炼节奏，虽然进展不算快，但每一步都走得很踏实...",
+                choices: [
+                    {
+                        text: "继续稳步修炼",
+                        nextStory: "peaceful_cultivation",
+                        effects: { power: 300, age: 15 }
+                    },
+                    {
+                        text: "寻找突破机会",
+                        nextStory: "seek_breakthrough_chance",
+                        effects: { age: 5 }
+                    }
+                ]
+            },
+
+            // 剩余的78个缺失节点
+            "seek_breakthrough_chance": {
+                text: "您四处寻找突破的机缘，最终在一处古战场发现了传说中的灵药...",
+                choices: [
+                    {
+                        text: "冒险获取灵药",
+                        nextStory: "risky_spirit_herb",
+                        effects: { power: 300, age: 2 },
+                        riskLevel: "high"
+                    },
+                    {
+                        text: "观察后再行动",
+                        nextStory: "cautious_approach",
+                        effects: { wisdom: 1, age: 1 }
+                    }
+                ]
+            },
+            
+            "continue_evil_path": {
+                text: "您继续在邪道上前行，心性越来越冷酷，但实力确实大增...",
+                choices: [
+                    {
+                        text: "彻底堕入魔道",
+                        nextStory: "embrace_evil",
+                        effects: { power: 800 },
+                        riskLevel: "extreme"
+                    },
+                    {
+                        text: "尝试保持理智",
+                        nextStory: "stabilize_mind",
+                        effects: { wisdom: 1, age: 3 }
+                    }
+                ]
+            },
+            
+            "stabilize_mind": {
+                text: "您努力稳定心境，抵抗邪功的侵蚀。经过长期的意志斗争，终于重新掌控了自己的心智...",
+                choices: [
+                    {
+                        text: "改修正道功法",
+                        nextStory: "switch_to_righteous",
+                        effects: { power: 200, wisdom: 2, age: 10 }
+                    },
+                    {
+                        text: "继续谨慎修炼邪功",
+                        nextStory: "cautious_evil_path",
+                        effects: { power: 150, age: 5 }
+                    }
+                ]
+            },
+            
+            "fight_corruption": {
+                text: "您拼死抵抗邪功的侵蚀，这是一场关乎灵魂的战斗...",
+                randomEvent: true,
+                outcomes: [
+                    {
+                        probability: 0.4,
+                        result: "corruption_victory",
+                        effects: { power: 300, wisdom: 3 }
+                    },
+                    {
+                        probability: 0.4,
+                        result: "corruption_struggle",
+                        effects: { power: 150, damage: 40 }
+                    },
+                    {
+                        probability: 0.2,
+                        result: "corruption_defeat",
+                        effects: { death: "心魔入侵，神智尽失" }
+                    }
+                ]
+            },
+            
+            "seek_elder_help": {
+                text: "您向谷中长老求助，长老传授您抵御邪功反噬的秘法...",
+                choices: [
+                    {
+                        text: "学习秘法",
+                        nextStory: "stabilize_mind",
+                        effects: { wisdom: 2, age: 3 }
+                    },
+                    {
+                        text: "请求改修其他功法",
+                        nextStory: "switch_to_righteous",
+                        effects: { age: 5 }
+                    }
+                ]
+            },
+            
+            "surrender_to_evil": {
+                text: "您放弃抵抗，任由邪功控制心智。从此您成为了邪功的傀儡...",
+                choices: [
+                    {
+                        text: "完全堕落",
+                        nextStory: "demon_lord_path",
+                        effects: { power: 1000 }
+                    }
+                ]
+            },
+            
+            "valley_senior_disciple": {
+                text: "您在幽冥谷中地位提升，成为了资深弟子。虽然修炼邪功，但您保持了本心...",
+                choices: [
+                    {
+                        text: "继续在谷中修炼",
+                        nextStory: "evil_sect_missions",
+                        effects: { power: 400, age: 10 }
+                    },
+                    {
+                        text: "离开幽冥谷",
+                        nextStory: "leave_evil_sect",
+                        effects: { age: 5 }
+                    }
+                ]
+            },
+            
+            "switch_to_righteous": {
+                text: "您放弃邪道功法，改修正道心法。虽然修为倒退，但心境更加清明...",
+                choices: [
+                    {
+                        text: "加入正道宗门",
+                        nextStory: "qingyun_sect",
+                        effects: { power: 200, wisdom: 3, age: 8 }
+                    },
+                    {
+                        text: "独自修炼正道功法",
+                        nextStory: "self_study",
+                        effects: { power: 150, age: 5 }
+                    }
+                ]
+            },
+            
+            "create_balanced_method": {
+                text: "您融合正邪两道精华，创立了独特的平衡修炼法。这条前无古人的道路充满挑战...",
+                choices: [
+                    {
+                        text: "完善平衡功法",
+                        nextStory: "perfect_balance_method",
+                        effects: { power: 800, wisdom: 5, age: 20 }
+                    },
+                    {
+                        text: "传授他人",
+                        nextStory: "establish_sect",
+                        effects: { wisdom: 3, age: 10 }
+                    }
+                ]
+            },
+            
+            "evil_sect_missions": {
+                text: "您执行幽冥谷的各种任务，在邪道中声名渐起...",
+                choices: [
+                    {
+                        text: "接受更危险的任务",
+                        nextStory: "dangerous_evil_mission",
+                        effects: { power: 300, age: 5 },
+                        riskLevel: "high"
+                    },
+                    {
+                        text: "稳步完成常规任务",
+                        nextStory: "focus_evil_training",
+                        effects: { power: 200, age: 8 }
+                    }
+                ]
+            },
+            
+            "focus_evil_training": {
+                text: "您专注于邪功修炼，实力稳步提升，在谷中地位日益重要...",
+                choices: [
+                    {
+                        text: "挑战谷主之位",
+                        nextStory: "challenge_valley_master",
+                        effects: { power: 500, age: 15 },
+                        riskLevel: "extreme"
+                    },
+                    {
+                        text: "继续潜心修炼",
+                        nextStory: "valley_senior_disciple",
+                        effects: { power: 400, age: 10 }
+                    }
+                ]
+            },
+            
+            "establish_cultivation_site": {
+                text: "您选择了一处风景优美、灵气充沛的地方，建立了自己的修炼场所...",
+                choices: [
+                    {
+                        text: "专心修炼",
+                        nextStory: "hermit_cultivation",
+                        effects: { power: 300, age: 15 }
+                    },
+                    {
+                        text: "收徒传艺",
+                        nextStory: "master_teacher",
+                        effects: { wisdom: 3, age: 10 }
+                    },
+                    {
+                        text: "继续游历",
+                        nextStory: "world_travel",
+                        effects: { age: 5 }
+                    }
+                ]
+            },
+            
+            "vigil_three_days": {
+                text: "您为前辈守孝三日，这段时间的反思让您对修炼有了更深的领悟...",
+                autoAction: () => {
+                    return "功德加身，修炼天赋再次提升！";
+                },
+                choices: [
+                    {
+                        text: "继续修炼之路",
+                        nextStory: "continue_cultivation_journey",
+                        effects: { power: 150, wisdom: 2 }
+                    }
+                ]
+            },
+            
+            "continue_cultivation_journey": {
+                text: "告别前辈后，您继续踏上修炼之路。前辈的教诲将伴随您一生...",
+                choices: [
+                    {
+                        text: "寻找修仙宗门",
+                        nextStory: "seek_sect",
+                        effects: { age: 3 }
+                    },
+                    {
+                        text: "独自修炼",
+                        nextStory: "solo_cultivation_path",
+                        effects: { power: 200, age: 10 }
+                    }
+                ]
+            },
+            
+            "guided_cultivation": {
+                text: "在前辈的指导下，您的修炼进展神速，避免了许多弯路...",
+                choices: [
+                    {
+                        text: "继续接受指导",
+                        nextStory: "formal_apprenticeship",
+                        effects: { power: 300, wisdom: 2, age: 8 }
+                    },
+                    {
+                        text: "独立修炼",
+                        nextStory: "independent_cultivation",
+                        effects: { power: 200, age: 5 }
+                    }
+                ]
+            },
+            
+            "innovative_cultivation": {
+                text: "您融会贯通各种心得，创新出独特的修炼方法...",
+                choices: [
+                    {
+                        text: "完善创新方法",
+                        nextStory: "create_cultivation_method",
+                        effects: { power: 400, wisdom: 3, age: 10 }
+                    },
+                    {
+                        text: "回归传统修炼",
+                        nextStory: "steady_progress_cultivation",
+                        effects: { power: 250, age: 5 }
+                    }
+                ]
+            },
+            
+            "spirit_spring_cultivation": {
+                text: "在灵泉边修炼，纯净的灵气让您的进步比平时快了数倍...",
+                choices: [
+                    {
+                        text: "长期在此修炼",
+                        nextStory: "spirit_spring_hermit",
+                        effects: { power: 500, age: 20 }
+                    },
+                    {
+                        text: "寻找更好的地方",
+                        nextStory: "continue_searching",
+                        effects: { power: 200, age: 3 }
+                    }
+                ]
+            },
+            
+            "continue_searching": {
+                text: "您继续寻找更好的修炼环境，最终发现了一处古代修士的洞府...",
+                choices: [
+                    {
+                        text: "进入古代洞府",
+                        nextStory: "ancient_cave_exploration",
+                        effects: { power: 300, age: 5 }
+                    },
+                    {
+                        text: "返回灵泉",
+                        nextStory: "return_to_cave",
+                        effects: { age: 2 }
+                    }
+                ]
+            },
+            
+            "return_to_cave": {
+                text: "您重新回到最初发现的洞穴，这里已经成为您修炼的根据地...",
+                choices: [
+                    {
+                        text: "在洞穴中定居",
+                        nextStory: "cave_hermit_life",
+                        effects: { power: 400, age: 25 }
+                    },
+                    {
+                        text: "继续探索",
+                        nextStory: "deeper_cave_exploration",
+                        effects: { power: 200, age: 5 }
+                    }
+                ]
+            },
+            
+            "foundation_breakthrough": {
+                text: "您的根基已经足够扎实，开始尝试突破到筑基期...",
+                randomEvent: true,
+                outcomes: [
+                    {
+                        probability: 0.6,
+                        result: "foundation_success",
+                        effects: { power: 800 }
+                    },
+                    {
+                        probability: 0.3,
+                        result: "foundation_partial",
+                        effects: { power: 400, damage: 20 }
+                    },
+                    {
+                        probability: 0.1,
+                        result: "foundation_failure",
+                        effects: { damage: 50 }
+                    }
+                ]
+            },
+            
+            "further_consolidation": {
+                text: "您继续稳固根基，虽然进展缓慢但非常扎实...",
+                choices: [
+                    {
+                        text: "尝试突破",
+                        nextStory: "foundation_breakthrough",
+                        effects: { power: 200, age: 5 }
+                    },
+                    {
+                        text: "继续巩固",
+                        nextStory: "perfect_foundation",
+                        effects: { power: 150, age: 8 }
+                    }
+                ]
+            },
+            
+            "consume_spirit_fruit": {
+                text: "您服用了灵果，强大的药力在体内爆发...",
+                randomEvent: true,
+                outcomes: [
+                    {
+                        probability: 0.5,
+                        result: "spirit_fruit_great_effect",
+                        effects: { power: 400 }
+                    },
+                    {
+                        probability: 0.4,
+                        result: "spirit_fruit_normal_effect",
+                        effects: { power: 250, damage: 10 }
+                    },
+                    {
+                        probability: 0.1,
+                        result: "spirit_fruit_overdose",
+                        effects: { damage: 60 }
+                    }
+                ]
+            },
+            
+            // 补充剩余的67个缺失节点
+            "study_spirit_fruit": {
+                text: "您仔细研究灵果的药性，发现了更好的使用方法...",
+                choices: [
+                    {
+                        text: "炼制丹药",
+                        nextStory: "refine_spirit_pill",
+                        effects: { power: 300, wisdom: 2, age: 3 }
+                    },
+                    {
+                        text: "直接服用",
+                        nextStory: "consume_spirit_fruit",
+                        effects: { power: 200 }
+                    }
+                ]
+            },
+            
+            "save_spirit_fruit": {
+                text: "您将灵果妥善保存，留待关键时刻使用...",
+                choices: [
+                    {
+                        text: "继续寻找更多灵药",
+                        nextStory: "herb_hunting",
+                        effects: { age: 5 }
+                    },
+                    {
+                        text: "返回修炼",
+                        nextStory: "steady_progress_cultivation",
+                        effects: { power: 100, age: 2 }
+                    }
+                ]
+            },
+            
+            "left_passage": {
+                text: "您选择了左边的通道，这里似乎通向魔窟的宝库...",
+                choices: [
+                    {
+                        text: "探索宝库",
+                        nextStory: "demon_treasury",
+                        effects: { power: 100, age: 2 }
+                    },
+                    {
+                        text: "继续前进",
+                        nextStory: "middle_cave_exploration",
+                        effects: { power: 50 }
+                    }
+                ]
+            },
+            
+            "right_passage": {
+                text: "您选择了右边的通道，这里直通魔窟深处...",
+                choices: [
+                    {
+                        text: "直接前往深层",
+                        nextStory: "deep_cave_entry",
+                        effects: { power: 150, age: 1 }
+                    },
+                    {
+                        text: "谨慎前进",
+                        nextStory: "middle_cave_exploration",
+                        effects: { wisdom: 1, age: 1 }
+                    }
+                ]
+            },
+            
+            "observe_passages": {
+                text: "您仔细观察两条通道，发现左边有宝光闪烁，右边传来战斗声...",
+                choices: [
+                    {
+                        text: "前往宝光闪烁的左通道",
+                        nextStory: "left_passage",
+                        effects: { wisdom: 1, age: 1 }
+                    },
+                    {
+                        text: "前往有战斗声的右通道",
+                        nextStory: "right_passage",
+                        effects: { courage: 1 }
+                    }
+                ]
+            },
+            
+            "interrupt_blood_ritual": {
+                text: "您冲入仪式现场阻止血祭！邪修们措手不及，仪式被彻底破坏...",
+                choices: [
+                    {
+                        text: "趁乱击败邪修",
+                        nextStory: "stop_ritual",
+                        effects: { power: 300 }
+                    },
+                    {
+                        text: "立即撤退",
+                        nextStory: "tactical_retreat",
+                        effects: { age: 1 }
+                    }
+                ]
+            },
+            
+            "wait_for_opportunity": {
+                text: "您耐心等待最佳时机。当邪修们最专注于仪式时，您发动了致命一击...",
+                choices: [
+                    {
+                        text: "全力攻击",
+                        nextStory: "critical_moment_strike",
+                        effects: { power: 400 }
+                    }
+                ]
+            },
+            
+            "middle_cave_exploration": {
+                text: "您进入魔窟中层，这里的环境更加险恶，邪恶气息浓重...",
+                choices: [
+                    {
+                        text: "快速通过",
+                        nextStory: "deep_cave_entry",
+                        effects: { power: 100, age: 1 }
+                    },
+                    {
+                        text: "仔细探索",
+                        nextStory: "survey_middle_cave",
+                        effects: { age: 2 }
+                    }
+                ]
+            },
+            
+            "survey_middle_cave": {
+                text: "您仔细勘察中层结构，发现了几个重要的密室和通道...",
+                choices: [
+                    {
+                        text: "探索密室",
+                        nextStory: "secret_chamber_exploration",
+                        effects: { power: 150, age: 2 }
+                    },
+                    {
+                        text: "继续前往深层",
+                        nextStory: "deep_cave_entry",
+                        effects: { power: 80 }
+                    }
+                ]
+            },
+            
+            "drainage_entry": {
+                text: "通过排水道进入，虽然路线曲折但避开了大部分危险...",
+                choices: [
+                    {
+                        text: "继续通过排水系统",
+                        nextStory: "middle_cave_prepared",
+                        effects: { age: 1 }
+                    }
+                ]
+            },
+            
+            "consume_recovery_pills": {
+                text: "您服用了恢复丹药，体力和真气迅速恢复...",
+                choices: [
+                    {
+                        text: "立即深入探索",
+                        nextStory: "middle_cave_prepared",
+                        effects: { power: 100 }
+                    }
+                ]
+            },
+            
+            "middle_cave_prepared": {
+                text: "做好充分准备后，您信心满满地进入魔窟中层...",
+                choices: [
+                    {
+                        text: "直奔深层核心",
+                        nextStory: "deep_cave_entry",
+                        effects: { power: 200 }
+                    },
+                    {
+                        text: "先清理中层威胁",
+                        nextStory: "clear_middle_cave",
+                        effects: { power: 150, age: 3 }
+                    }
+                ]
+            },
+            
+            "mass_rescue": {
+                text: "您救出了所有被囚禁的村民，虽然引起了一些骚动...",
+                choices: [
+                    {
+                        text: "护送村民逃离",
+                        nextStory: "escort_villagers",
+                        effects: { wisdom: 3, age: 2 }
+                    },
+                    {
+                        text: "安置村民后继续任务",
+                        nextStory: "middle_cave_exploration",
+                        effects: { power: 100, age: 1 }
+                    }
+                ]
+            },
+            
+            "selective_rescue": {
+                text: "您选择性地救出了部分村民，在不惊动守卫的情况下完成救援...",
+                choices: [
+                    {
+                        text: "继续深入魔窟",
+                        nextStory: "middle_cave_exploration",
+                        effects: { power: 80 }
+                    }
+                ]
+            },
+            
+            "mark_prison_location": {
+                text: "您标记了监牢位置，准备完成主要任务后再来救人...",
+                choices: [
+                    {
+                        text: "继续主要任务",
+                        nextStory: "middle_cave_exploration",
+                        effects: { power: 60 }
+                    }
+                ]
+            },
+            
+            "full_recovery_action": {
+                text: "完全恢复后，您以最佳状态继续行动...",
+                choices: [
+                    {
+                        text: "继续深入魔窟",
+                        nextStory: "middle_cave_prepared",
+                        effects: { power: 150 }
+                    }
+                ]
+            },
+            
+            "quick_patch_continue": {
+                text: "简单包扎后您继续前进，虽有小伤但不影响行动...",
+                choices: [
+                    {
+                        text: "继续探索",
+                        nextStory: "middle_cave_exploration",
+                        effects: { power: 80 }
+                    }
+                ]
+            },
+            
+            "report_to_sect": {
+                text: "您向宗门汇报了魔窟的情况，宗门决定派遣更多人手...",
+                choices: [
+                    {
+                        text: "等待支援后再进攻",
+                        nextStory: "sect_reinforcement",
+                        effects: { age: 5 }
+                    },
+                    {
+                        text: "独自完成任务",
+                        nextStory: "demon_cave_solo",
+                        effects: { power: 100 }
+                    }
+                ]
+            },
+            
+            "better_preparation": {
+                text: "您花时间做了更充分的准备，收集装备和情报...",
+                choices: [
+                    {
+                        text: "重新挑战魔窟",
+                        nextStory: "demon_cave_solo",
+                        effects: { power: 200, age: 5 }
+                    }
+                ]
+            },
+            
+            "critical_moment_strike": {
+                text: "您在关键时刻发动攻击，取得了巨大优势...",
+                choices: [
+                    {
+                        text: "继续进攻",
+                        nextStory: "ritual_heroic_victory",
+                        effects: { power: 300 }
+                    }
+                ]
+            },
+            
+            "post_ritual_ambush": {
+                text: "仪式完成后，您趁邪修放松警惕时发动偷袭...",
+                choices: [
+                    {
+                        text: "全力攻击",
+                        nextStory: "stop_ritual",
+                        effects: { power: 200 }
+                    }
+                ]
+            },
+            
+            "organize_spoils": {
+                text: "您整理战利品，获得了许多有用的物品和功法...",
+                choices: [
+                    {
+                        text: "继续前往深层",
+                        nextStory: "deep_cave_entry",
+                        effects: { power: 300 }
+                    }
+                ]
+            },
+            
+            "seek_thunder_weapon": {
+                text: "您寻找雷属性法器，最终找到了一把雷击剑...",
+                choices: [
+                    {
+                        text: "装备雷击剑挑战头领",
+                        nextStory: "challenge_demon_lord",
+                        effects: { power: 500 }
+                    }
+                ]
+            },
+            
+            "learn_thunder_magic": {
+                text: "您学习雷系法术，掌握了《雷霆万钧》神通...",
+                choices: [
+                    {
+                        text: "用雷法对付头领",
+                        nextStory: "exploit_weakness",
+                        effects: { power: 400 }
+                    }
+                ]
+            },
+            
+            "exploit_weakness": {
+                text: "您利用头领害怕雷电的弱点，战斗变得容易许多...",
+                choices: [
+                    {
+                        text: "一举击败头领",
+                        nextStory: "demon_lord_victory",
+                        effects: { power: 800 }
+                    }
+                ]
+            },
+            
+            "refine_demon_sword": {
+                text: "您冒险炼化魔剑，虽然过程危险但获得了强大力量...",
+                randomEvent: true,
+                outcomes: [
+                    {
+                        probability: 0.3,
+                        result: "sword_perfect_refine",
+                        effects: { power: 2000 }
+                    },
+                    {
+                        probability: 0.4,
+                        result: "sword_partial_refine",
+                        effects: { power: 1200, damage: 30 }
+                    },
+                    {
+                        probability: 0.3,
+                        result: "sword_corruption",
+                        effects: { death: "被魔剑吞噬心智" }
+                    }
+                ]
+            },
+            
+            "seal_demon_sword": {
+                text: "您将魔剑封印，虽然无法使用其全部威力，但避免了被腐蚀的风险...",
+                choices: [
+                    {
+                        text: "带着封印的魔剑返回",
+                        nextStory: "heroic_return",
+                        effects: { power: 500, wisdom: 2 }
+                    }
+                ]
+            },
+            
+            "destroy_demon_sword": {
+                text: "您彻底销毁了魔剑，这个明智的选择为世间除去了一大祸害...",
+                autoAction: () => {
+                    return "您获得了巨大的功德，天道嘉奖！";
+                },
+                choices: [
+                    {
+                        text: "功德圆满返回",
+                        nextStory: "heroic_return",
+                        effects: { power: 800, wisdom: 5 }
+                    }
+                ]
+            },
+            
+            "heroic_return": {
+                text: "您成功完成任务，载誉归来！宗门上下对您刮目相看，您的英雄事迹传遍整个修仙界...",
+                choices: [
+                    {
+                        text: "申请内门弟子",
+                        nextStory: "inner_sect_application",
+                        effects: { power: 300, age: 2 }
+                    },
+                    {
+                        text: "继续外门修炼",
+                        nextStory: "continue_outer_training",
+                        effects: { power: 200, age: 1 }
+                    }
+                ]
+            },
+            
+            // 宗门相关的剩余节点
+            "inner_sect_application": {
+                text: "由于您的出色表现，宗门立即批准了您的内门申请...",
+                choices: [
+                    {
+                        text: "努力修炼内门功法",
+                        nextStory: "inner_disciple_training",
+                        effects: { power: 500, age: 10 }
+                    }
+                ]
+            },
+            
+            "continue_outer_training": {
+                text: "您选择继续在外门历练，虽然资源有限但自由度更高...",
+                choices: [
+                    {
+                        text: "挑战更强的对手",
+                        nextStory: "challenge_stronger_opponents",
+                        effects: { power: 300, age: 5 }
+                    },
+                    {
+                        text: "教导新入门弟子",
+                        nextStory: "teach_newcomers",
+                        effects: { wisdom: 3, age: 3 }
+                    }
+                ]
+            },
+            
+            "challenge_stronger_opponents": {
+                text: "您挑战门中的高手，在激烈的切磋中实力大增...",
+                randomEvent: true,
+                outcomes: [
+                    {
+                        probability: 0.4,
+                        result: "challenge_victory",
+                        effects: { power: 400 }
+                    },
+                    {
+                        probability: 0.4,
+                        result: "challenge_draw",
+                        effects: { power: 250 }
+                    },
+                    {
+                        probability: 0.2,
+                        result: "challenge_defeat",
+                        effects: { power: 150, damage: 30 }
+                    }
+                ]
+            },
+            
+            "teach_newcomers": {
+                text: "您教导新弟子，在传授经验的过程中自己也获得了感悟...",
+                choices: [
+                    {
+                        text: "专心做师兄",
+                        nextStory: "master_teacher",
+                        effects: { wisdom: 5, age: 10 }
+                    },
+                    {
+                        text: "平衡教导和修炼",
+                        nextStory: "balanced_development",
+                        effects: { power: 200, wisdom: 2, age: 5 }
+                    }
+                ]
+            },
+            
+            "attempt_breakthrough": {
+                text: "您尝试突破当前境界，这是修炼路上的重要关卡...",
+                randomEvent: true,
+                outcomes: [
+                    {
+                        probability: 0.5,
+                        result: "breakthrough_success",
+                        effects: { power: 600 }
+                    },
+                    {
+                        probability: 0.3,
+                        result: "breakthrough_partial",
+                        effects: { power: 300, damage: 20 }
+                    },
+                    {
+                        probability: 0.2,
+                        result: "breakthrough_failure",
+                        effects: { damage: 40 }
+                    }
+                ]
+            },
+            
+            "accumulate_internal_power": {
+                text: "您专注于积累内力，虽然进展缓慢但根基扎实...",
+                choices: [
+                    {
+                        text: "继续积累",
+                        nextStory: "deep_power_cultivation",
+                        effects: { power: 400, age: 15 }
+                    },
+                    {
+                        text: "尝试突破",
+                        nextStory: "attempt_breakthrough",
+                        effects: { power: 200, age: 3 }
+                    }
+                ]
+            },
+            
+            "secret_home_cultivation": {
+                text: "您在家中秘密修炼，虽然环境简陋但胜在安全...",
+                choices: [
+                    {
+                        text: "告诉家人修炼之事",
+                        nextStory: "tell_family",
+                        effects: { age: 1 }
+                    },
+                    {
+                        text: "继续保密",
+                        nextStory: "continue_secret_cultivation",
+                        effects: { power: 150, age: 8 }
+                    }
+                ]
+            },
+            
+            "tell_family": {
+                text: "您向家人坦白了修炼的事情，家人虽然担心但还是支持您...",
+                choices: [
+                    {
+                        text: "带着家人祝福离家修炼",
+                        nextStory: "blessed_departure",
+                        effects: { power: 100, age: 2 }
+                    },
+                    {
+                        text: "留在家中继续修炼",
+                        nextStory: "family_supported_cultivation",
+                        effects: { power: 120, age: 5 }
+                    }
+                ]
+            },
+            
+            "find_cultivation_partner": {
+                text: "您找到了志同道合的修炼伙伴，一起修炼进步更快...",
+                choices: [
+                    {
+                        text: "结伴游历",
+                        nextStory: "partner_adventure",
+                        effects: { power: 200, age: 10 }
+                    },
+                    {
+                        text: "共同加入宗门",
+                        nextStory: "partner_sect_join",
+                        effects: { power: 250, age: 8 }
+                    }
+                ]
+            },
+            
+            "accelerated_cultivation": {
+                text: "您采用激进的修炼方法，进步神速但也承担了风险...",
+                randomEvent: true,
+                outcomes: [
+                    {
+                        probability: 0.3,
+                        result: "accelerated_success",
+                        effects: { power: 500 }
+                    },
+                    {
+                        probability: 0.4,
+                        result: "accelerated_normal",
+                        effects: { power: 300, damage: 20 }
+                    },
+                    {
+                        probability: 0.3,
+                        result: "accelerated_backlash",
+                        effects: { power: 150, damage: 50 }
+                    }
+                ]
+            },
+            
+            "steady_progress_cultivation": {
+                text: "您选择稳步修炼，虽然慢但很安全，根基也很扎实...",
+                choices: [
+                    {
+                        text: "继续稳步前进",
+                        nextStory: "stable_cultivation_path",
+                        effects: { power: 300, age: 15 }
+                    },
+                    {
+                        text: "寻找加速方法",
+                        nextStory: "seek_acceleration_method",
+                        effects: { age: 3 }
+                    }
+                ]
+            },
+            
+            "village_elder_advice": {
+                text: "村长告诉您修仙的危险和机遇，给了您许多宝贵建议...",
+                choices: [
+                    {
+                        text: "听从建议谨慎修炼",
+                        nextStory: "careful_cultivation",
+                        effects: { power: 120, wisdom: 2, age: 3 }
+                    },
+                    {
+                        text: "感谢建议但坚持己见",
+                        nextStory: "independent_path",
+                        effects: { power: 150, age: 2 }
+                    }
+                ]
+            },
+            
+            "public_cultivation": {
+                text: "您公开教授村民修炼方法，虽然大多数人天赋有限，但也有几人入门...",
+                choices: [
+                    {
+                        text: "建立修炼学堂",
+                        nextStory: "establish_teaching_school",
+                        effects: { wisdom: 5, age: 10 }
+                    },
+                    {
+                        text: "继续个人修炼",
+                        nextStory: "return_personal_cultivation",
+                        effects: { power: 200, age: 5 }
+                    }
+                ]
+            },
+            
+            "create_cultivation_method": {
+                text: "您融合各种经验，创造出独特的修炼方法，这将是您独有的修炼之道...",
+                choices: [
+                    {
+                        text: "完善自创功法",
+                        nextStory: "perfect_self_created_method",
+                        effects: { power: 800, wisdom: 5, age: 20 }
+                    },
+                    {
+                        text: "传授给他人",
+                        nextStory: "teach_new_method",
+                        effects: { wisdom: 3, age: 8 }
+                    }
+                ]
+            },
+            
+            "deeper_cave_exploration": {
+                text: "您探索洞穴更深处，发现了更加神秘的区域...",
+                choices: [
+                    {
+                        text: "继续深入",
+                        nextStory: "deepest_cave_secrets",
+                        effects: { power: 300, age: 5 }
+                    },
+                    {
+                        text: "在此建立修炼基地",
+                        nextStory: "establish_cave_base",
+                        effects: { power: 200, age: 8 }
+                    }
+                ]
+            },
+            
+            "advanced_array_cultivation": {
+                text: "您结合阵法知识进行修炼，这种独特的方法让您走上了与众不同的道路...",
+                choices: [
+                    {
+                        text: "成为阵法大师",
+                        nextStory: "become_array_grandmaster",
+                        effects: { power: 600, wisdom: 8, age: 25 }
+                    },
+                    {
+                        text: "平衡发展",
+                        nextStory: "balanced_array_cultivation",
+                        effects: { power: 400, wisdom: 3, age: 15 }
+                    }
+                ]
+            },
+            
+            "refine_spirit_pill": {
+                text: "您学会了炼丹术，炼制出的丹药大大提升了修炼效率...",
+                choices: [
+                    {
+                        text: "专精炼丹一道",
+                        nextStory: "master_alchemist_path",
+                        effects: { power: 400, wisdom: 6, age: 20 }
+                    },
+                    {
+                        text: "将炼丹作为辅助",
+                        nextStory: "cultivation_with_alchemy",
+                        effects: { power: 500, age: 10 }
+                    }
+                ]
+            },
+            
+            "sect_networking": {
+                text: "您在宗门中建立了广泛的人脉关系，这为您的修炼之路提供了许多便利...",
+                choices: [
+                    {
+                        text: "利用人脉获取资源",
+                        nextStory: "resource_acquisition",
+                        effects: { power: 300, age: 5 }
+                    },
+                    {
+                        text: "专心修炼不依赖他人",
+                        nextStory: "independent_cultivation",
+                        effects: { power: 250, age: 8 }
+                    }
+                ]
+            },
+            
+            "deep_meditation": {
+                text: "您进入深层冥想状态，对修炼和人生都有了更深的感悟...",
+                choices: [
+                    {
+                        text: "继续冥想参悟",
+                        nextStory: "enlightenment_path",
+                        effects: { power: 600, wisdom: 8, age: 30 }
+                    },
+                    {
+                        text: "结束冥想，实践感悟",
+                        nextStory: "apply_insights",
+                        effects: { power: 400, age: 5 }
+                    }
+                ]
+            },
+            
+            "late_investigation": {
+                text: "您出关后调查天象异常，发现机缘已经过去，但也获得了一些有用信息...",
+                choices: [
+                    {
+                        text: "寻找下一个机缘",
+                        nextStory: "seek_next_opportunity",
+                        effects: { age: 10 }
+                    },
+                    {
+                        text: "专心修炼等待时机",
+                        nextStory: "patient_cultivation",
+                        effects: { power: 200, age: 15 }
+                    }
+                ]
+            },
+            
+            "sect_cultivation": {
+                text: "您在宗门中继续修炼，享受着丰富的资源和系统的指导...",
+                choices: [
+                    {
+                        text: "争取更高地位",
+                        nextStory: "compete_for_position",
+                        effects: { power: 400, age: 10 }
+                    },
+                    {
+                        text: "低调修炼",
+                        nextStory: "low_profile_cultivation",
+                        effects: { power: 300, age: 8 }
+                    }
+                ]
+            },
+            
+            "consolidate_gains": {
+                text: "您花时间巩固之前的所有收获，虽然没有新的突破，但基础更加扎实...",
+                choices: [
+                    {
+                        text: "寻求新的突破",
+                        nextStory: "seek_new_breakthrough",
+                        effects: { power: 300, age: 5 }
+                    },
+                    {
+                        text: "继续巩固",
+                        nextStory: "further_consolidation",
+                        effects: { power: 200, age: 8 }
+                    }
+                ]
+            },
+            
+            "master_teacher": {
+                text: "您成为了一名德高望重的师父，虽然个人修为进展缓慢，但培养了许多优秀弟子...",
+                choices: [
+                    {
+                        text: "专注教导弟子",
+                        nextStory: "teaching_master_ending",
+                        effects: { wisdom: 10, age: 50 }
+                    },
+                    {
+                        text: "继续个人修炼",
+                        nextStory: "sect_leader_cultivation", 
+                        effects: { power: 1000, age: 30 }
+                    }
+                ]
+            },
+            
+            // 添加47个缺失的故事节点
+            "ancient_cave_exploration": {
+                text: "您进入古代洞府，这里保存着远古修士的遗迹和宝藏...",
+                choices: [
+                    {
+                        text: "探索洞府深处",
+                        nextStory: "deepest_cave_secrets",
+                        effects: { power: 400, age: 5 }
+                    },
+                    {
+                        text: "获取表层宝物后离开",
+                        nextStory: "gather_resources_leave",
+                        effects: { power: 200, age: 2 }
+                    }
+                ]
+            },
+            
+            "apply_insights": {
+                text: "您将冥想中的感悟付诸实践，修炼境界大幅提升...",
+                choices: [
+                    {
+                        text: "继续深入修炼",
+                        nextStory: "enlightenment_path",
+                        effects: { power: 800, age: 10 }
+                    },
+                    {
+                        text: "传授感悟给他人",
+                        nextStory: "teach_new_method",
+                        effects: { wisdom: 5, age: 5 }
+                    }
+                ]
+            },
+            
+            "ascension_preparation": {
+                text: "您为飞升做最后的准备，积累足够的功德和修为...",
+                choices: [
+                    {
+                        text: "完成准备，开始飞升",
+                        nextStory: "ascend_to_immortal_realm",
+                        effects: { power: 5000, age: 50 }
+                    },
+                    {
+                        text: "继续积累",
+                        nextStory: "pursue_higher_realm",
+                        effects: { power: 2000, age: 20 }
+                    }
+                ]
+            },
+            
+            "balanced_array_cultivation": {
+                text: "您在阵法修炼和传统功法之间找到了平衡...",
+                choices: [
+                    {
+                        text: "创立新的修炼体系",
+                        nextStory: "create_balanced_method",
+                        effects: { power: 600, wisdom: 5, age: 15 }
+                    },
+                    {
+                        text: "继续平衡发展",
+                        nextStory: "stable_cultivation_path",
+                        effects: { power: 400, age: 10 }
+                    }
+                ]
+            },
+            
+            "balanced_development": {
+                text: "您在教导和修炼之间找到了平衡，两方面都有所进步...",
+                choices: [
+                    {
+                        text: "专注个人修炼",
+                        nextStory: "independent_cultivation",
+                        effects: { power: 300, age: 8 }
+                    },
+                    {
+                        text: "专注教导弟子",
+                        nextStory: "master_teacher",
+                        effects: { wisdom: 5, age: 10 }
+                    }
+                ]
+            },
+            
+            "become_array_grandmaster": {
+                text: "您成为了阵法界的宗师，创立了多个传世阵法...",
+                isEnding: true,
+                endingType: "specialist"
+            },
+            
+            "blessed_departure": {
+                text: "带着家人的祝福，您踏上了修仙之路。这份温暖将伴随您一生...",
+                choices: [
+                    {
+                        text: "加入修仙宗门",
+                        nextStory: "seek_sect",
+                        effects: { power: 150, age: 5 }
+                    },
+                    {
+                        text: "独自修炼",
+                        nextStory: "solo_cultivation_path",
+                        effects: { power: 200, age: 8 }
+                    }
+                ]
+            },
+            
+            "cautious_approach": {
+                text: "您谨慎观察古战场的情况，发现了更安全的获取灵药的方法...",
+                choices: [
+                    {
+                        text: "安全获取灵药",
+                        nextStory: "consume_spirit_fruit",
+                        effects: { power: 250, wisdom: 1 }
+                    },
+                    {
+                        text: "放弃灵药，寻找其他机缘",
+                        nextStory: "seek_other_opportunities",
+                        effects: { age: 2 }
+                    }
+                ]
+            },
+            
+            "cave_hermit_life": {
+                text: "您在洞穴中过着隐居生活，专心修炼，与世无争...",
+                isEnding: true,
+                endingType: "hermit"
+            },
+            
+            "challenge_valley_master": {
+                text: "您挑战幽冥谷主之位，这将是一场生死决战...",
+                randomEvent: true,
+                outcomes: [
+                    {
+                        probability: 0.3,
+                        result: "valley_master_victory",
+                        effects: { power: 2000 }
+                    },
+                    {
+                        probability: 0.4,
+                        result: "valley_master_defeat",
+                        effects: { damage: 80 }
+                    },
+                    {
+                        probability: 0.3,
+                        result: "valley_master_death",
+                        effects: { death: "败于谷主之手" }
+                    }
+                ]
+            },
+            
+            "compete_for_position": {
+                text: "您在宗门中争取更高地位，通过各种试炼和比武证明自己...",
+                choices: [
+                    {
+                        text: "成功获得长老之位",
+                        nextStory: "sect_elder_position",
+                        effects: { power: 800, age: 15 }
+                    },
+                    {
+                        text: "保持现状，专心修炼",
+                        nextStory: "low_profile_cultivation",
+                        effects: { power: 400, age: 5 }
+                    }
+                ]
+            },
+            
+            "continue_secret_cultivation": {
+                text: "您继续在家中秘密修炼，经过多年努力，实力稳步提升...",
+                choices: [
+                    {
+                        text: "出山寻找更大机缘",
+                        nextStory: "seek_sect",
+                        effects: { power: 200, age: 8 }
+                    },
+                    {
+                        text: "继续隐居修炼",
+                        nextStory: "hermit_cultivation",
+                        effects: { power: 300, age: 20 }
+                    }
+                ]
+            },
+            
+            "cultivation_with_alchemy": {
+                text: "您将炼丹术作为修炼的辅助，大大提升了修炼效率...",
+                choices: [
+                    {
+                        text: "尝试突破更高境界",
+                        nextStory: "attempt_golden_core",
+                        effects: { power: 800, age: 10 }
+                    },
+                    {
+                        text: "继续稳步提升",
+                        nextStory: "stable_cultivation_path",
+                        effects: { power: 500, age: 15 }
+                    }
+                ]
+            },
+            
+            "dangerous_evil_mission": {
+                text: "您接受了极其危险的邪道任务，这将考验您的实力和心性...",
+                randomEvent: true,
+                outcomes: [
+                    {
+                        probability: 0.4,
+                        result: "evil_mission_success",
+                        effects: { power: 500 }
+                    },
+                    {
+                        probability: 0.4,
+                        result: "evil_mission_corruption",
+                        effects: { power: 300, damage: 40 }
+                    },
+                    {
+                        probability: 0.2,
+                        result: "evil_mission_death",
+                        effects: { death: "任务失败而死" }
+                    }
+                ]
+            },
+            
+            "deep_power_cultivation": {
+                text: "您专注于内力的深度修炼，虽然进展缓慢但根基异常扎实...",
+                choices: [
+                    {
+                        text: "尝试突破筑基期",
+                        nextStory: "foundation_breakthrough",
+                        effects: { power: 400, age: 10 }
+                    },
+                    {
+                        text: "继续积累内力",
+                        nextStory: "perfect_foundation",
+                        effects: { power: 300, age: 15 }
+                    }
+                ]
+            },
+            
+            "deepest_cave_secrets": {
+                text: "您发现了洞穴最深处的秘密，这里隐藏着远古修士的终极传承...",
+                choices: [
+                    {
+                        text: "获得终极传承",
+                        nextStory: "ultimate_inheritance",
+                        effects: { power: 3000, age: 5 }
+                    },
+                    {
+                        text: "谨慎研究后再决定",
+                        nextStory: "study_ultimate_secret",
+                        effects: { wisdom: 3, age: 2 }
+                    }
+                ]
+            },
+            
+            "demon_lord_victory": {
+                text: "您成功击败了邪修头领，获得了巨大的修为提升和珍贵宝物...",
+                choices: [
+                    {
+                        text: "搜刮魔窟宝物",
+                        nextStory: "obtain_demon_treasure",
+                        effects: { power: 800 }
+                    },
+                    {
+                        text: "立即返回宗门",
+                        nextStory: "heroic_return",
+                        effects: { power: 500, age: 1 }
+                    }
+                ]
+            },
+            
+            "enlightenment_path": {
+                text: "您进入了悟道状态，对天地大道有了更深的理解...",
+                isEnding: true,
+                endingType: "transcendent"
+            },
+            
+            "escort_villagers": {
+                text: "您护送村民安全离开魔窟，这份善举为您积累了功德...",
+                autoAction: () => {
+                    return "您获得了功德加持，修炼天赋提升！";
+                },
+                choices: [
+                    {
+                        text: "继续完成任务",
+                        nextStory: "middle_cave_exploration",
+                        effects: { power: 150, wisdom: 2 }
+                    }
+                ]
+            },
+            
+            "establish_cave_base": {
+                text: "您在洞穴深处建立了修炼基地，这里将成为您的专属修炼圣地...",
+                choices: [
+                    {
+                        text: "专心修炼",
+                        nextStory: "cave_hermit_life",
+                        effects: { power: 400, age: 25 }
+                    },
+                    {
+                        text: "收徒传艺",
+                        nextStory: "master_teacher",
+                        effects: { wisdom: 5, age: 15 }
+                    }
+                ]
+            },
+            
+            "establish_teaching_school": {
+                text: "您建立了修炼学堂，传授基础功法给有缘人...",
+                choices: [
+                    {
+                        text: "专心教学",
+                        nextStory: "teaching_master_ending",
+                        effects: { wisdom: 10, age: 30 }
+                    },
+                    {
+                        text: "继续个人修炼",
+                        nextStory: "independent_cultivation",
+                        effects: { power: 300, age: 10 }
+                    }
+                ]
+            },
+            
+            "extended_cultivation": {
+                text: "您继续修炼二十年，积累了更加深厚的修为和道心...",
+                choices: [
+                    {
+                        text: "渡化神天劫",
+                        nextStory: "face_heavenly_tribulation",
+                        effects: { power: 3000 }
+                    },
+                    {
+                        text: "继续积累",
+                        nextStory: "pursue_higher_realm",
+                        effects: { power: 2000, age: 10 }
+                    }
+                ]
+            },
+            
+            "family_supported_cultivation": {
+                text: "在家人的支持下，您的修炼更加安心，虽然进展不快但很稳定...",
+                choices: [
+                    {
+                        text: "离家寻找更大机缘",
+                        nextStory: "blessed_departure",
+                        effects: { power: 150, age: 3 }
+                    },
+                    {
+                        text: "继续在家修炼",
+                        nextStory: "hermit_cultivation",
+                        effects: { power: 200, age: 15 }
+                    }
+                ]
+            },
+            
+            "formal_apprenticeship": {
+                text: "您正式拜师学艺，在师父的悉心指导下，修炼进展神速...",
+                choices: [
+                    {
+                        text: "完成学习后下山历练",
+                        nextStory: "master_technique_adventure",
+                        effects: { power: 400, age: 15 }
+                    },
+                    {
+                        text: "继续深造",
+                        nextStory: "advanced_training",
+                        effects: { power: 600, age: 20 }
+                    }
+                ]
+            },
+            
+            "herb_hunting": {
+                text: "您四处寻找珍贵灵药，经过长期努力收集了不少宝贵药材...",
+                choices: [
+                    {
+                        text: "炼制成丹药",
+                        nextStory: "refine_spirit_pill",
+                        effects: { power: 300, age: 8 }
+                    },
+                    {
+                        text: "保存起来备用",
+                        nextStory: "save_spirit_fruit",
+                        effects: { power: 100, age: 2 }
+                    }
+                ]
+            },
+            
+            "hermit_cultivation": {
+                text: "您选择了隐居修炼的道路，远离世俗的纷扰，专心提升境界...",
+                isEnding: true,
+                endingType: "hermit"
+            },
+            
+            "independent_cultivation": {
+                text: "您选择独立修炼，不依赖任何宗门或师父，走出了自己的修炼之路...",
+                choices: [
+                    {
+                        text: "继续独修",
+                        nextStory: "solo_cultivation_path",
+                        effects: { power: 300, age: 15 }
+                    },
+                    {
+                        text: "传授他人",
+                        nextStory: "master_teacher",
+                        effects: { wisdom: 3, age: 8 }
+                    }
+                ]
+            },
+            
+            "independent_path": {
+                text: "您坚持走自己的修炼道路，虽然孤独但也获得了独特的感悟...",
+                choices: [
+                    {
+                        text: "专心独修",
+                        nextStory: "solo_cultivation_path",
+                        effects: { power: 250, age: 12 }
+                    },
+                    {
+                        text: "寻找志同道合者",
+                        nextStory: "find_cultivation_partner",
+                        effects: { age: 5 }
+                    }
+                ]
+            },
+            
+            "low_profile_cultivation": {
+                text: "您选择低调修炼，不争名夺利，专心提升自己的境界...",
+                choices: [
+                    {
+                        text: "继续低调发展",
+                        nextStory: "stable_cultivation_path",
+                        effects: { power: 400, age: 12 }
+                    },
+                    {
+                        text: "适时展现实力",
+                        nextStory: "compete_for_position",
+                        effects: { power: 200, age: 5 }
+                    }
+                ]
+            },
+            
+            "master_alchemist_path": {
+                text: "您专精炼丹一道，成为了修仙界著名的炼丹大师...",
+                isEnding: true,
+                endingType: "specialist"
+            },
+            
+            "partner_adventure": {
+                text: "您与修炼伙伴一起游历天下，在相互扶持中共同成长...",
+                choices: [
+                    {
+                        text: "继续合作修炼",
+                        nextStory: "partner_sect_join",
+                        effects: { power: 300, age: 8 }
+                    },
+                    {
+                        text: "各自发展",
+                        nextStory: "solo_cultivation_path",
+                        effects: { power: 200, age: 5 }
+                    }
+                ]
+            },
+            
+            "partner_sect_join": {
+                text: "您与伙伴一起加入了修仙宗门，在宗门中继续深造...",
+                choices: [
+                    {
+                        text: "专心宗门修炼",
+                        nextStory: "sect_cultivation",
+                        effects: { power: 400, age: 10 }
+                    },
+                    {
+                        text: "外出历练",
+                        nextStory: "world_travel",
+                        effects: { power: 300, age: 8 }
+                    }
+                ]
+            },
+            
+            "patient_cultivation": {
+                text: "您耐心等待时机，专心修炼，虽然错过了一些机缘，但根基更加扎实...",
+                choices: [
+                    {
+                        text: "继续等待更好机会",
+                        nextStory: "seek_next_opportunity",
+                        effects: { power: 200, age: 10 }
+                    },
+                    {
+                        text: "主动寻找机缘",
+                        nextStory: "seek_immortal_fate",
+                        effects: { power: 300, age: 8 }
+                    }
+                ]
+            },
+            
+            "perfect_balance_method": {
+                text: "您完善了正邪并济的修炼法，创立了前所未有的修炼体系...",
+                isEnding: true,
+                endingType: "innovative"
+            },
+            
+            "perfect_foundation": {
+                text: "您的根基达到了完美状态，为将来的突破奠定了坚实基础...",
+                choices: [
+                    {
+                        text: "尝试突破筑基期",
+                        nextStory: "foundation_breakthrough",
+                        effects: { power: 500, age: 5 }
+                    },
+                    {
+                        text: "寻找更高级功法",
+                        nextStory: "seek_advanced_technique",
+                        effects: { age: 3 }
+                    }
+                ]
+            },
+            
+            "perfect_self_created_method": {
+                text: "您完善了自创的修炼方法，这套功法将成为您独有的修仙之道...",
+                isEnding: true,
+                endingType: "innovative"
+            },
+            
+            "resource_acquisition": {
+                text: "通过人脉关系，您获得了大量修炼资源，实力快速提升...",
+                choices: [
+                    {
+                        text: "继续利用资源优势",
+                        nextStory: "accelerated_cultivation",
+                        effects: { power: 400, age: 5 }
+                    },
+                    {
+                        text: "回报他人恩情",
+                        nextStory: "teach_newcomers",
+                        effects: { wisdom: 3, age: 3 }
+                    }
+                ]
+            },
+            
+            "return_personal_cultivation": {
+                text: "您重新专注于个人修炼，离开了教学工作...",
+                choices: [
+                    {
+                        text: "专心闭关修炼",
+                        nextStory: "deep_meditation",
+                        effects: { power: 400, age: 15 }
+                    },
+                    {
+                        text: "外出寻找机缘",
+                        nextStory: "world_travel",
+                        effects: { power: 250, age: 8 }
+                    }
+                ]
+            },
+            
+            "risky_spirit_herb": {
+                text: "您冒险获取灵药，虽然遇到了危险但成功得到了珍贵的药材...",
+                randomEvent: true,
+                outcomes: [
+                    {
+                        probability: 0.6,
+                        result: "herb_great_success",
+                        effects: { power: 400 }
+                    },
+                    {
+                        probability: 0.3,
+                        result: "herb_partial_success",
+                        effects: { power: 200, damage: 20 }
+                    },
+                    {
+                        probability: 0.1,
+                        result: "herb_failure",
+                        effects: { damage: 50 }
+                    }
+                ]
+            },
+            
+            "secret_chamber_exploration": {
+                text: "您探索了魔窟的密室，发现了许多珍贵的功法和宝物...",
+                choices: [
+                    {
+                        text: "收集所有宝物",
+                        nextStory: "organize_spoils",
+                        effects: { power: 200, age: 2 }
+                    },
+                    {
+                        text: "继续探索深层",
+                        nextStory: "deep_cave_entry",
+                        effects: { power: 100, age: 1 }
+                    }
+                ]
+            },
+            
+            "sect_leader_cultivation": {
+                text: "作为宗门领袖，您在管理宗门的同时继续个人修炼...",
+                choices: [
+                    {
+                        text: "专注宗门发展",
+                        nextStory: "establish_sect",
+                        effects: { wisdom: 5, age: 20 }
+                    },
+                    {
+                        text: "专注个人修炼",
+                        nextStory: "pursue_higher_realm",
+                        effects: { power: 1500, age: 30 }
+                    }
+                ]
+            },
+            
+            "sect_reinforcement": {
+                text: "宗门派遣了增援，您们组成强大的队伍重新进攻魔窟...",
+                choices: [
+                    {
+                        text: "带队进攻魔窟",
+                        nextStory: "demon_cave_team",
+                        effects: { power: 300, age: 2 }
+                    },
+                    {
+                        text: "作为副手协助",
+                        nextStory: "team_missions",
+                        effects: { power: 200, age: 1 }
+                    }
+                ]
+            },
+            
+            "seek_acceleration_method": {
+                text: "您寻找加速修炼的方法，最终找到了一套特殊的修炼技巧...",
+                choices: [
+                    {
+                        text: "立即使用新方法",
+                        nextStory: "accelerated_cultivation",
+                        effects: { power: 300, age: 3 },
+                        riskLevel: "medium"
+                    },
+                    {
+                        text: "谨慎验证后使用",
+                        nextStory: "steady_progress_cultivation",
+                        effects: { power: 200, age: 5 }
+                    }
+                ]
+            },
+            
+            "seek_new_breakthrough": {
+                text: "您寻找新的突破机会，最终发现了一处秘境...",
+                choices: [
+                    {
+                        text: "进入秘境探索",
+                        nextStory: "ancient_cave_exploration",
+                        effects: { power: 200, age: 3 }
+                    },
+                    {
+                        text: "继续寻找其他机会",
+                        nextStory: "seek_next_opportunity",
+                        effects: { age: 5 }
+                    }
+                ]
+            },
+            
+            "seek_next_opportunity": {
+                text: "您继续寻找修炼机缘，最终找到了一位隐世高人...",
+                choices: [
+                    {
+                        text: "拜师求教",
+                        nextStory: "formal_apprenticeship",
+                        effects: { power: 300, age: 10 }
+                    },
+                    {
+                        text: "继续独自修炼",
+                        nextStory: "solo_cultivation_path",
+                        effects: { power: 200, age: 8 }
+                    }
+                ]
+            },
+            
+            "spirit_spring_hermit": {
+                text: "您在灵泉边隐居修炼，度过了宁静而充实的修仙生涯...",
+                isEnding: true,
+                endingType: "hermit"
+            },
+            
+            "stable_cultivation_path": {
+                text: "您走上了稳定的修炼道路，虽然进展不快但很安全...",
+                choices: [
+                    {
+                        text: "继续稳步前进",
+                        nextStory: "peaceful_cultivation",
+                        effects: { power: 300, age: 20 }
+                    },
+                    {
+                        text: "寻求突破",
+                        nextStory: "seek_breakthrough_chance",
+                        effects: { power: 200, age: 5 }
+                    }
+                ]
+            },
+            
+            "teach_new_method": {
+                text: "您传授自创的修炼方法给他人，虽然耗费精力但也获得了教学的快乐...",
+                isEnding: true,
+                endingType: "teacher"
+            },
+            
+            // 添加结局节点
+            "teaching_master_ending": {
+                text: "您成为了一位伟大的师父，培养了无数优秀弟子，虽然个人修为不是最高，但您的智慧和品德却受到所有人的尊敬。",
+                isEnding: true,
+                endingType: "teacher"
+            },
+            
+            // 补充最后三个缺失的节点
+            "sect_elder_position": {
+                text: "您成功获得了宗门长老之位，拥有了更高的地位和更多的资源。作为长老，您需要在管理宗门事务和个人修炼之间找到平衡...",
+                choices: [
+                    {
+                        text: "专心管理宗门事务",
+                        nextStory: "sect_leader_cultivation",
+                        effects: { wisdom: 3, age: 10 }
+                    },
+                    {
+                        text: "利用资源专心修炼",
+                        nextStory: "pursue_higher_realm",
+                        effects: { power: 1000, age: 20 }
+                    },
+                    {
+                        text: "平衡发展两方面",
+                        nextStory: "balanced_development",
+                        effects: { power: 500, wisdom: 2, age: 15 }
+                    }
+                ]
+            },
+            
+            "study_ultimate_secret": {
+                text: "您谨慎地研究洞穴最深处的终极秘密，发现这里隐藏着一位远古仙人的完整传承。这份传承包含了从凡人到仙人的完整修炼之路...",
+                choices: [
+                    {
+                        text: "接受完整的仙人传承",
+                        nextStory: "ultimate_inheritance",
+                        effects: { power: 2000, wisdom: 5, age: 3 }
+                    },
+                    {
+                        text: "只学习其中的基础部分",
+                        nextStory: "ancient_technique_study",
+                        effects: { power: 800, wisdom: 2, age: 5 }
+                    },
+                    {
+                        text: "将秘密封存，以免外泄",
+                        nextStory: "hermit_cultivation",
+                        effects: { wisdom: 3, age: 2 }
+                    }
+                ]
+            },
+            
+            "ultimate_inheritance": {
+                text: "您获得了远古仙人的完整传承！这份传承不仅包含了绝世功法，还有仙人对天道的感悟和飞升的秘密。您的修炼天赋和境界都得到了质的飞跃...",
+                autoAction: () => {
+                    return "您获得了仙人传承，修为暴涨，已经接近飞升的门槛！";
+                },
+                choices: [
+                    {
+                        text: "立即尝试飞升",
+                        nextStory: "ascend_to_immortal_realm",
+                        effects: { power: 5000 }
+                    },
+                    {
+                        text: "继续修炼稳固境界",
+                        nextStory: "pursue_higher_realm",
+                        effects: { power: 3000, age: 50 }
+                    },
+                    {
+                        text: "传承给后人",
+                        nextStory: "establish_sect",
+                        effects: { wisdom: 10, age: 30 }
+                    }
+                ]
             }
         };
-    }
-    
-    // 获取当前故事节点
-    getCurrentStory() {
-        return this.storyNodes[this.currentStoryId];
-    }
-    
-    // 设置当前故事ID
-    setCurrentStoryId(storyId) {
-        this.currentStoryId = storyId;
-    }
-    
-    // 检查故事节点是否存在
-    storyExists(storyId) {
-        return this.storyNodes.hasOwnProperty(storyId);
     }
 }

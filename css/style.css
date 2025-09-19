@@ -341,3 +341,19 @@ body {
     background: rgba(255, 255, 255, 0.12);
     border-color: #ffd700;
 }
+
+/* 实力信息样式 */
+.strength-info {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid #444;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.strength-info span {
+    display: block;
+    margin: 5px 0;
+}
